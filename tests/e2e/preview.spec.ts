@@ -138,7 +138,9 @@ test("search dates carry through keyboard checkout with server pricing", async (
   await expect(
     page.getByText(/does not reserve or temporarily hold dates/),
   ).toBeVisible();
-  await expect(page.getByText(/Payments are currently closed/)).toBeVisible();
+  await expect(
+    page.getByText(/Online booking requests are currently unavailable/),
+  ).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
@@ -149,21 +151,14 @@ test("search dates carry through keyboard checkout with server pricing", async (
     fullPage: true,
   });
 
-  const requestLink = page.getByRole("link", { name: "Request these dates" });
-  const href = await requestLink.getAttribute("href");
-  const email = new URL(href!);
-  expect(email.protocol).toBe("mailto:");
-  expect(email.pathname).toBe("lanemets.vv@gmail.com");
-  expect(email.searchParams.get("subject")).toBe("Booking request for Bumbly");
-  const body = email.searchParams.get("body");
-  expect(body).toContain("Check-in: 2027-04-30");
-  expect(body).toContain("Check-out: 2027-05-02");
-  expect(body).toContain("Estimated total: $604.20 USD");
-  expect(body).toContain("Maryland sales and use tax (6%): $31.80");
-  expect(body).toContain("Garrett County accommodation tax (8%): $42.40");
-  await expect(page.getByText(/Send it to submit your request/)).toBeVisible();
   await expect(
-    page.getByText(/email a Square invoice.*A payment receipt records payment/),
+    page.getByRole("button", { name: "Request these dates" }),
+  ).toHaveCount(0);
+  await expect(
+    page.locator('a[href^="mailto:"][href*="subject="]'),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText(/A payment receipt records payment/),
   ).toBeVisible();
   await expect(
     page.locator(
@@ -192,7 +187,7 @@ test("search dates carry through keyboard checkout with server pricing", async (
   await expect(page.getByRole("status")).toContainText("May 2, 2027");
 });
 
-test("an invalid quote has no booking-request link", async ({ page }) => {
+test("an invalid quote has no booking submit button", async ({ page }) => {
   await page.goto(
     `${checkout}?checkIn=2027-05-14&checkOut=2027-05-15&complete=1`,
   );
@@ -200,6 +195,6 @@ test("an invalid quote has no booking-request link", async ({ page }) => {
     page.getByRole("alert").filter({ hasText: "Choose at least 2 nights." }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Request these dates" }),
+    page.getByRole("button", { name: "Request these dates" }),
   ).toHaveCount(0);
 });

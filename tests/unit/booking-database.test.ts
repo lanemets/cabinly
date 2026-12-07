@@ -1,3 +1,4 @@
+import { POST as submitBooking } from "@/app/api/bookings/route";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import {
@@ -59,7 +60,7 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     const target = new URL(url!);
     if (
       !["127.0.0.1", "localhost", "[::1]"].includes(target.hostname) ||
-      target.pathname !== "/cabinly_test"
+      !/^\/cabinly_test(?:_[a-z0-9_]+)?$/.test(target.pathname)
     ) {
       throw new Error("Use a disposable, loopback cabinly_test database.");
     }
@@ -98,6 +99,51 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     await expect(
       holdStay(request("overlap", "2027-05-16", "2027-05-18")),
     ).resolves.toBe(true);
+  });
+
+  it("records the stay and parks the outbox even if Square credentials exist", async () => {
+    const invite = "local-test-booking-invitation";
+    vi.stubEnv("CABINLY_BOOKING_MODE", "record");
+    vi.stubEnv("CABINLY_BOOKING_INVITE", invite);
+    vi.stubEnv("SQUARE_SANDBOX_ACCESS_TOKEN", "test-token");
+    vi.stubEnv("SQUARE_SANDBOX_LOCATION_ID", "test-location");
+    vi.stubEnv("CABINLY_WORKER_SECRET", "local-test-worker-secret-key");
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
+    const id = randomUUID();
+    const body = new URLSearchParams({
+      slug: "bumbly",
+      requestId: id,
+      checkIn: "2027-05-14",
+      checkOut: "2027-05-16",
+      email: "guest@example.test",
+      invite,
+    });
+    const response = await submitBooking(
+      new Request("http://localhost/api/bookings", { method: "POST", body }),
+    );
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/booking-requested",
+    );
+    const sql = bookingDatabase();
+    const [saved] = await sql`
+      select s.status, (s.quote->>'total')::int as total, j.invoice_id,
+        j.provider_environment, j.attempts,
+        j.run_after = 'infinity'::timestamptz as parked
+      from cabinly.stays s join cabinly.invoice_jobs j on j.stay_id = s.id
+      where s.id = ${id}
+    `;
+    expect(saved).toEqual({
+      status: "held",
+      total: 60420,
+      invoice_id: null,
+      provider_environment: "sandbox",
+      attempts: 0,
+      parked: true,
+    });
+    await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
+    expect(network).not.toHaveBeenCalled();
   });
 
   it("reconciles a lost publish response and cancels before releasing at expiry", async () => {

@@ -1,5 +1,5 @@
 import { bookingCalendar } from "@/lib/booking/database";
-import { invoiceConfig } from "@/lib/booking/config";
+import { bookingRequestConfig } from "@/lib/booking/config";
 import Image from "next/image";
 import { contactEmail } from "@/data/content";
 import { formatUsd } from "@/lib/preview/quote";
@@ -52,7 +52,7 @@ export default async function Page({
   const p = getProperty(slug);
   if (!p) notFound();
   const preview = getPreviewProperty(slug);
-  const invoicesEnabled = Boolean(invoiceConfig());
+  const requestsEnabled = Boolean(bookingRequestConfig());
   const dates = readDates(await searchParams);
   const isPreview = p.contentStatus !== "verified";
   const related = getProperties().filter((x) => x.id !== p.id);
@@ -239,7 +239,7 @@ export default async function Page({
                 <p>
                   Proposed guest cancellation policy is non-refundable, subject
                   to applicable law and written exceptions.{" "}
-                  {invoicesEnabled
+                  {requestsEnabled
                     ? "Booking requires an invitation."
                     : "Payments are currently closed."}
                 </p>
@@ -276,7 +276,7 @@ export default async function Page({
                   configuredCalendar(preview.config),
                 ).blockedRanges(p.id)}
                 minimumNights={preview.config.minimumNights}
-                invoicesEnabled={invoicesEnabled}
+                requestsEnabled={requestsEnabled}
               />
             ) : (
               <BookingWidget />

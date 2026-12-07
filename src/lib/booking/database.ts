@@ -8,20 +8,27 @@ export type BookingQuote = Exclude<
   { error: string }
 >;
 
-export type BookingMode = "sandbox" | "live";
+export type BookingMode = "record" | "sandbox" | "live";
 
 export function bookingMode(): BookingMode | undefined {
   const mode = process.env.CABINLY_BOOKING_MODE;
-  return mode === "sandbox" || mode === "live" ? mode : undefined;
+  return mode === "record" || mode === "sandbox" || mode === "live"
+    ? mode
+    : undefined;
 }
 
 let client: ReturnType<typeof postgres> | undefined;
 
+export function bookingDatabaseUrl() {
+  return (
+    process.env.CABINLY_DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.STORAGE_POSTGRES_URL
+  );
+}
+
 export function bookingDatabase() {
-  const url =
-    process.env.CABINLY_DATABASE_URL ??
-    process.env.POSTGRES_URL ??
-    process.env.STORAGE_POSTGRES_URL;
+  const url = bookingDatabaseUrl();
   if (!url) throw new Error("Booking database is not configured.");
   return (client ??= postgres(url, { prepare: false, max: 2 }));
 }
@@ -41,7 +48,7 @@ export const databaseCalendar: AvailabilitySource = {
 export function bookingCalendar(
   configured: AvailabilitySource,
 ): AvailabilitySource {
-  if (!bookingMode()) return configured;
+  if (!bookingMode() || !bookingDatabaseUrl()) return configured;
   return {
     async blockedRanges(propertyId) {
       const [configuredBlocks, databaseBlocks] = await Promise.all([
@@ -62,6 +69,8 @@ export async function holdStay(input: {
   mode: BookingMode;
 }) {
   const { id, propertyId, dates, email, quote, mode } = input;
+  const recordOnly = mode === "record";
+  const providerEnvironment = recordOnly ? "sandbox" : mode;
   const sql = bookingDatabase();
 
   return sql.begin(async (transaction) => {
@@ -76,8 +85,9 @@ export async function holdStay(input: {
 
     if (inserted) {
       await transaction`
-        insert into cabinly.invoice_jobs (stay_id, provider_environment)
-        values (${id}, ${mode})
+        insert into cabinly.invoice_jobs (stay_id, provider_environment, run_after)
+        values (${id}, ${providerEnvironment},
+                case when ${recordOnly} then 'infinity'::timestamptz else now() end)
       `;
       return true;
     }
@@ -88,7 +98,8 @@ export async function holdStay(input: {
       where s.id = ${id} and s.property_id = ${propertyId}
         and s.check_in = ${dates.checkIn} and s.check_out = ${dates.checkOut}
         and s.guest_email = ${email} and s.status in ('held', 'confirmed')
-        and j.provider_environment = ${mode}
+        and j.provider_environment = ${providerEnvironment}
+        and (j.run_after = 'infinity'::timestamptz) = ${recordOnly}
     `;
     return Boolean(match);
   });

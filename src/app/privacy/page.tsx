@@ -3,7 +3,7 @@ import { metadata as seo } from "@/lib/seo";
 
 export const metadata = seo(
   "Cabinly privacy notice",
-  "How Cabinly handles date estimates, email booking requests, and future Square payments.",
+  "How Cabinly handles date estimates, online booking requests, and future Square payments.",
   "/privacy",
 );
 
@@ -22,13 +22,13 @@ export default function Page() {
         payment details, or account. There is no visitor analytics integration.
         The newsletter demo does not send or save submissions.
       </p>
-      <h2>Email booking requests</h2>
+      <h2>Booking requests</h2>
       <p>
-        When you send a request from your email app, Cabinly receives your email
-        address and the details you choose to include. Cabinly uses the message
-        to respond and coordinate your request. Guest correspondence and booking
-        records are kept outside the public website. Please leave card details
-        and identity documents out of email.
+        When you submit an online booking request, Cabinly stores your email
+        address, requested dates, and the estimate in its booking database.
+        Cabinly uses the message to respond and coordinate your request. Guest
+        correspondence and booking records are kept outside the public website.
+        Please leave card details and identity documents out of email.
       </p>
       <h2>Future Square payments</h2>
       <p>

@@ -11,6 +11,7 @@ export default defineConfig({
     command: "npm run start -- --hostname 127.0.0.1 --port 3100",
     url: "http://127.0.0.1:3100/robots.txt",
     env: {
+      CABINLY_BOOKING_MODE: "",
       CABINLY_LOCAL_OWNER: "1",
     },
     reuseExistingServer: false,

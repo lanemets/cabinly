@@ -43,7 +43,7 @@ Edit `src/data/content.ts` using types from `src/types/index.ts`.
 
 ## Booking and marketing
 
-Bumbly’s request page defaults to a draft in the guest’s email app. The opt-in database mode adds an invitation form, a Postgres hold, and a queued Square invoice. That mode is wired and tested locally. The booking schema is verified on production Supabase. Application deployment, Square credentials, and the scheduler are pending. The owner confirms the stay separately after verifying payment. See [database-backed booking](docs/BOOKING_DATABASE.md) for setup.
+Bumbly’s request form accepts an email and invitation code and atomically saves a Postgres hold and invoice job. Square settings control invoice delivery separately. An unconfigured site shows estimates with online requests unavailable. That mode is wired and tested locally. The booking schema is verified on production Supabase. Application deployment, Square credentials, and the scheduler are pending. The owner confirms the stay separately after verifying payment. See [database-backed booking](docs/BOOKING_DATABASE.md) for setup.
 
 Newsletter validates email/explicit consent but intentionally sends/stores nothing and displays that status. Analytics scripts are disabled. A local `cabinly:analytics` event provides booking-click and property-view seams; a future GA4 listener must be consent-gated and must never send guest data. Property-view events also stay local until real analytics activation. Search preferences/UTMs can remain in landing URLs, but there is no fabricated attribution pipeline. Verify Search Console via domain DNS or operator-provided verification metadata. No Google Vacation Rentals eligibility is claimed.
 

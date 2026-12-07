@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { invoiceConfig } from "@/lib/booking/config";
+import { bookingRequestConfig, invoiceConfig } from "@/lib/booking/config";
 import { bookingCalendar } from "@/lib/booking/database";
 import { configuredCalendar } from "@/lib/preview/availability";
 import type { Metadata } from "next";
@@ -9,7 +9,6 @@ import { readDates } from "@/lib/preview/dates";
 import { getPreviewProperty } from "@/lib/preview/property";
 import { formatUsd, quoteStay } from "@/lib/preview/quote";
 
-import { bookingRequestHref } from "@/lib/booking/request";
 import { contactEmail } from "@/data/content";
 
 export const metadata: Metadata = { title: "Request a stay" };
@@ -27,7 +26,8 @@ export default async function CheckoutPage({
   const { config, property } = preview;
   const query = await searchParams;
   const dates = readDates(query);
-  const settings = invoiceConfig();
+  const settings = bookingRequestConfig();
+  const invoicingEnabled = Boolean(invoiceConfig());
   const quote = await quoteStay(
     property.id,
     config,
@@ -83,25 +83,17 @@ export default async function CheckoutPage({
             </>
           )}
           <h3>How booking works</h3>
-          {settings ? (
-            <p>
-              Submit your request to hold the dates while Square processes your
-              invoice. Cabinly confirms your booking separately after verifying
-              payment.
-            </p>
-          ) : (
-            <p>
-              Cabinly reviews your emailed dates and checks availability.
-              Payments are currently closed.
-            </p>
-          )}
           <p>
             {settings
+              ? "Submit a request to place a temporary hold on the dates."
+              : "Online booking requests are currently unavailable."}{" "}
+            {invoicingEnabled
               ? "Square emails an invoice to the address you enter."
-              : "When payments open, the owner can email a Square invoice for the agreed stay and total."}{" "}
-            A payment receipt records payment. Your reservation is confirmed
-            only when Cabinly sends a separate confirmation after verifying
-            payment.
+              : "Invoices are currently paused."}
+          </p>
+          <p>
+            A payment receipt records payment. Cabinly confirms your reservation
+            separately after verifying payment.
           </p>
           <p>
             Questions or payment issues? Email{" "}
@@ -163,7 +155,7 @@ export default async function CheckoutPage({
                   <p>Sandbox test. Use an example.com email address.</p>
                 )}
                 <label>
-                  Email for the invoice
+                  Email address
                   <input
                     type="email"
                     name="email"
@@ -183,23 +175,10 @@ export default async function CheckoutPage({
                   />
                 </label>
                 <button className="button" type="submit">
-                  Request invoice
+                  Request these dates
                 </button>
               </form>
-            ) : (
-              <>
-                <a
-                  className="button"
-                  href={bookingRequestHref(property.name, dates, quote)}
-                >
-                  Request these dates
-                </a>
-                <p className="fine-print">
-                  Opens a draft in your email app. Send it to submit your
-                  request.
-                </p>
-              </>
-            )}
+            ) : null}
           </section>
         )}
       </div>

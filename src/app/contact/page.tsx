@@ -28,8 +28,8 @@ export default function Page() {
           <Link className="text-link" href="/properties/bumbly#booking">
             Bumbly’s calendar
           </Link>{" "}
-          to prepare an estimate and email your request. Please keep card and
-          bank details out of email.
+          to prepare an estimate and submit a request when online booking is
+          available. Please keep card and bank details out of email.
         </p>
       </div>
     </div>

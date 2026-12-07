@@ -3,11 +3,15 @@ import { processInvoiceJob } from "@/lib/booking/invoice-worker";
 import { configuredCalendar } from "@/lib/preview/availability";
 import { getPreviewProperty } from "@/lib/preview/property";
 import { quoteStay } from "@/lib/preview/quote";
-import { invoiceConfig, matchesSecret } from "@/lib/booking/config";
+import {
+  bookingRequestConfig,
+  invoiceConfig,
+  matchesSecret,
+} from "@/lib/booking/config";
 import { holdStay } from "@/lib/booking/database";
 
 export async function POST(request: Request) {
-  const settings = invoiceConfig();
+  const settings = bookingRequestConfig();
   if (!settings)
     return new Response("Online requests are unavailable.", { status: 503 });
 
@@ -67,9 +71,12 @@ export async function POST(request: Request) {
         status: 409,
       });
 
-    after(async () => {
-      await processInvoiceJob(settings, id);
-    });
+    const invoicing = invoiceConfig();
+    if (invoicing) {
+      after(async () => {
+        await processInvoiceJob(invoicing, id);
+      });
+    }
     return Response.redirect(new URL("/booking-requested", request.url), 303);
   } catch (error) {
     if (

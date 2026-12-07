@@ -64,7 +64,7 @@ export const properties: Property[] = [
 export const faqs = [
   {
     q: "How do I request a stay at Bumbly?",
-    a: "Select dates on the property calendar and review your itemized estimate. Request these dates opens a draft in your email app. Send the email so Cabinly can review it.",
+    a: "Select dates on the property calendar and review your itemized estimate. When online requests are open, enter your email and invitation code and select Request these dates.",
   },
   {
     q: "Are my dates available or held?",

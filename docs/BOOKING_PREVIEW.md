@@ -4,9 +4,9 @@
 
 Bumbly is Cabinly’s only rental. The canonical listing is `/properties/bumbly` and the estimate and request page is `/checkout/bumbly`. Previous Deep Creek Cabin URLs redirect with their query strings. The demonstration listing has been removed.
 
-In the default mode, guests select dates, review a server-calculated estimate, and use **Request these dates** to open a draft email. They must send that email themselves. This mode stores no booking requests or payment details in Cabinly.
+Guests select dates and review a server-calculated estimate. When the database and invitation settings are configured, **Request these dates** submits the form to Cabinly and commits a hold and invoice job together. An unconfigured site shows estimates with online requests disabled.
 
-Once live payments are approved, the owner verifies availability, holds dates in the operational calendar, agrees dates and total, and privately sends a stay-specific Square invoice. The owner verifies payment in Square, records the booking, and emails separate confirmation. The default site currently accepts date requests only. In the locally tested opt-in flow, guests submit an email and invitation code. Cabinly stores a hold and queues a Square invoice. Owner confirmation remains manual. See the [Square owner guide](SQUARE_INVOICES.md) and [booking database setup](BOOKING_DATABASE.md).
+Once live payments are approved, the owner verifies availability, holds dates in the operational calendar, agrees dates and total, and privately sends a stay-specific Square invoice. The owner verifies payment in Square, records the booking, and emails separate confirmation. Square credentials enable the worker to process queued invoice jobs. Requests can be stored while invoice delivery is paused. Owner confirmation remains manual. See the [Square owner guide](SQUARE_INVOICES.md) and [booking database setup](BOOKING_DATABASE.md).
 
 ## Pricing and availability
 

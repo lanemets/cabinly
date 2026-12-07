@@ -36,7 +36,7 @@ export default function Page() {
           as it is, so you can choose with confidence.
         </p>
         <p className="notice">
-          You can request dates for Bumbly by email. The photographs are
+          Use Bumbly’s calendar to review a stay estimate. The photographs are
           illustrative, and payments are currently closed.
         </p>
         <Link className="button" href="/properties">

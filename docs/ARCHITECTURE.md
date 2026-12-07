@@ -1,6 +1,6 @@
 # Architecture
 
-Cabinly uses Next.js App Router, React Server Components, strict TypeScript, Tailwind CSS, Lucide, and shadcn-compatible Button / Radix Dialog primitives. The default deployment serves an email-only booking request. An opt-in mode adds private Postgres persistence and an authenticated invoice worker within the same Next.js app.
+Cabinly uses Next.js App Router, React Server Components, strict TypeScript, Tailwind CSS, Lucide, and shadcn-compatible Button / Radix Dialog primitives. The default deployment shows booking estimates. Online submissions require a database and invitation configuration. An opt-in mode adds private Postgres persistence and an authenticated invoice worker within the same Next.js app.
 
 ## Content and routes
 
@@ -10,7 +10,7 @@ Guest content is rendered on the server and available without credentials. Catal
 
 ## Booking
 
-UI consumes a discriminated BookingAction, resolved by a provider adapter. Demo configuration fails closed, with no availability or payment claims. Hosted HTTPS links are supported for Hospitable and OwnerRez. OwnerRez widget support is isolated in the BookingWidget. Hospitable's current loader requires account-generated code; no speculative SDK or script attributes are supplied. Bumbly uses the request adapter. The same server quote service validates property-local dates and prices in both booking modes. The default mode passes the estimate to the guest’s email client. The opt-in mode reads active holds, reservations, and blocks from Postgres. An invitation-protected POST commits a hold and an outbox job in one transaction. The worker checkpoints each Square operation and reconciles invoice state before releasing expired dates. The owner still verifies payment and confirms the reservation separately. See [Booking database](BOOKING_DATABASE.md) and [PMS integration](PMS_INTEGRATION.md).
+UI consumes a discriminated BookingAction, resolved by a provider adapter. Demo configuration fails closed, with no availability or payment claims. Hosted HTTPS links are supported for Hospitable and OwnerRez. OwnerRez widget support is isolated in the BookingWidget. Hospitable's current loader requires account-generated code; no speculative SDK or script attributes are supplied. Bumbly uses the request adapter. The same server quote service validates property-local dates and prices in both booking modes. The opt-in mode reads active holds, reservations, and blocks from Postgres. It queues invoices even while Square processing is paused. An invitation-protected POST commits a hold and an outbox job in one transaction. The worker checkpoints each Square operation and reconciles invoice state before releasing expired dates. The owner still verifies payment and confirms the reservation separately. See [Booking database](BOOKING_DATABASE.md) and [PMS integration](PMS_INTEGRATION.md).
 
 ## SEO and privacy
 

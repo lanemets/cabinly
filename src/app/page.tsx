@@ -216,7 +216,7 @@ export default function Home() {
               [
                 "04",
                 "Direct, made simple",
-                "Choose dates for Bumbly, review the estimate, and email Cabinly to request your stay.",
+                "Choose dates for Bumbly, review the estimate, and request your stay online when booking is available.",
               ],
             ].map(([n, title, copy]) => (
               <article key={n}>

@@ -23,14 +23,14 @@ export function PreviewBooking({
   earliest,
   blocks,
   minimumNights,
-  invoicesEnabled = false,
+  requestsEnabled = false,
 }: {
   slug: string;
   dates: DateRange;
   earliest: string;
   blocks: readonly DateRange[];
   minimumNights: number;
-  invoicesEnabled?: boolean;
+  requestsEnabled?: boolean;
 }) {
   function canCheckIn(date: string) {
     return (
@@ -130,9 +130,9 @@ export function PreviewBooking({
         </button>
       </form>
       <p className="fine-print">
-        {invoicesEnabled
-          ? "An invitation is required to request an invoice."
-          : "Cabinly checks availability after you email your request. Payments are currently closed."}
+        {requestsEnabled
+          ? "An invitation is required to request these dates."
+          : "Online booking requests are currently unavailable."}
       </p>
     </section>
   );

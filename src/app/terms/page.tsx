@@ -18,12 +18,12 @@ export default function Page() {
       </p>
       <h2>Requesting and confirming a stay</h2>
       <p>
-        An emailed request and estimate leave dates unreserved. Cabinly checks
-        availability and agrees the dates, total in USD, applicable terms, and
-        deadline with you before any payment. When payments open, the owner
-        sends a Square invoice for that stay. The booking is confirmed when
-        Cabinly emails a separate confirmation after verifying payment. A
-        payment receipt is evidence of payment only.
+        An estimate leaves dates unreserved. An accepted online request
+        temporarily holds dates. Cabinly agrees the dates, total in USD,
+        applicable terms, and deadline with you before any payment. When
+        payments open, the owner sends a Square invoice for that stay. The
+        booking is confirmed when Cabinly emails a separate confirmation after
+        verifying payment. A payment receipt is evidence of payment only.
       </p>
       <h2>Guest cancellation</h2>
       <p>
