@@ -10,15 +10,27 @@ const monthLabel = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const dateLabel = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "full",
+  timeZone: "UTC",
+});
+
 export function PreviewCalendar({
   earliest,
   blocks,
   initialDate,
+  selection,
 }: {
   earliest: string;
   blocks: readonly DateRange[];
   initialDate?: string;
+  selection?: {
+    range: DateRange;
+    canSelect: (date: string) => boolean;
+    onSelect: (date: string) => void;
+  };
 }) {
+  const earliestMonth = earliest.slice(0, 7) + "-01";
   const [month, setMonth] = useState(
     () =>
       (initialDate && Number.isFinite(dayNumber(initialDate))
@@ -44,7 +56,7 @@ export function PreviewCalendar({
         <button
           type="button"
           aria-label="Previous month"
-          disabled={month === "1000-01-01"}
+          disabled={selection ? month <= earliestMonth : month === "1000-01-01"}
           onClick={() => shiftMonth(-1)}
         >
           ‹
@@ -93,6 +105,46 @@ export function PreviewCalendar({
                       : status === "Outside preview"
                         ? "outside"
                         : "eligible";
+                  if (selection) {
+                    const { checkIn, checkOut } = selection.range;
+                    const endpoint = date === checkIn || date === checkOut;
+                    const inRange = date > checkIn && date < checkOut;
+                    const selectable = selection.canSelect(date);
+                    const label = dateLabel.format(
+                      new Date(date + "T00:00:00Z"),
+                    );
+                    const detail =
+                      date === checkIn
+                        ? "Selected check-in"
+                        : date === checkOut
+                          ? "Selected check-out"
+                          : inRange
+                            ? "Selected night"
+                            : selectable && checkIn && !checkOut
+                              ? "Choose as check-out"
+                              : status;
+                    const dayClass = endpoint
+                      ? "range-endpoint"
+                      : inRange
+                        ? "range-night"
+                        : kind;
+                    return (
+                      <td key={weekday}>
+                        <button
+                          className={`calendar-day ${dayClass}`}
+                          type="button"
+                          aria-label={`${label}. ${detail}`}
+                          disabled={!selectable && !endpoint}
+                          aria-disabled={!selectable || undefined}
+                          onClick={() => {
+                            if (selectable) selection.onSelect(date);
+                          }}
+                        >
+                          {day}
+                        </button>
+                      </td>
+                    );
+                  }
                   return (
                     <td key={weekday}>
                       <span className={kind}>

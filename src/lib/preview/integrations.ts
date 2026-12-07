@@ -20,7 +20,7 @@ export interface OwnerAuthorization {
 
 async function unconfigured(): Promise<never> {
   throw new Error(
-    "Live reservation services are disabled in the private preview.",
+    "Live reservation services are disabled in the booking preview.",
   );
 }
 

@@ -1,20 +1,20 @@
 # Architecture
 
-Cabinly uses Next.js App Router, React Server Components, strict TypeScript, Tailwind CSS, Lucide, and shadcn-compatible Button / Radix Dialog primitives. Deploy as a standard Next.js application on Vercel. No database, authentication, reservation engine, or payment endpoints.
+Cabinly uses Next.js App Router, React Server Components, strict TypeScript, Tailwind CSS, Lucide, and shadcn-compatible Button / Radix Dialog primitives. The default deployment serves an email-only booking request. An opt-in mode adds private Postgres persistence and an authenticated invoice worker within the same Next.js app.
 
 ## Content and routes
 
 `src/types` defines Property, Destination, Amenity, PropertyImage, SleepingArrangement, BookingConfiguration, and SEO. `src/data/content.ts` holds typed records. `src/lib/properties.ts` is the repository boundary: replace these functions with a CMS/database implementation later. Local filtering is sufficient for 1–50 properties. All requested public routes are implemented, with generated property/destination params and unknown-slug 404s.
 
-Guest content is rendered on the server behind the private access gate. Catalog state, search navigation, gallery, newsletter preview, and booking interactions are small client islands. Static images are local and served through next/image. System fonts avoid runtime font requests. Layout reserves image space and uses responsive sizes.
+Guest content is rendered on the server and available without credentials. Catalog state, search navigation, gallery, newsletter preview, and booking interactions are small client islands. Static images are local and served through next/image. System fonts avoid runtime font requests. Layout reserves image space and uses responsive sizes.
 
 ## Booking
 
-UI consumes a discriminated BookingAction, resolved by a provider adapter. Demo configuration fails closed, with no availability or payment claims. Hosted HTTPS links are supported for Hospitable and OwnerRez. OwnerRez widget support is isolated in the BookingWidget. Hospitable's current loader requires account-generated code; no speculative SDK or script attributes are supplied. The Deep Creek Cabin uses the preview adapter. Its quote service validates property-local date ranges and reads calendar blocks through an availability interface. See [Booking preview](BOOKING_PREVIEW.md) and [PMS integration](PMS_INTEGRATION.md).
+UI consumes a discriminated BookingAction, resolved by a provider adapter. Demo configuration fails closed, with no availability or payment claims. Hosted HTTPS links are supported for Hospitable and OwnerRez. OwnerRez widget support is isolated in the BookingWidget. Hospitable's current loader requires account-generated code; no speculative SDK or script attributes are supplied. Bumbly uses the request adapter. The same server quote service validates property-local dates and prices in both booking modes. The default mode passes the estimate to the guest’s email client. The opt-in mode reads active holds, reservations, and blocks from Postgres. An invitation-protected POST commits a hold and an outbox job in one transaction. The worker checkpoints each Square operation and reconciles invoice state before releasing expired dates. The owner still verifies payment and confirms the reservation separately. See [Booking database](BOOKING_DATABASE.md) and [PMS integration](PMS_INTEGRATION.md).
 
 ## SEO and privacy
 
-The metadata helper supplies canonical, Open Graph, and Twitter data. Preview responses carry noindex/nofollow headers, robots.txt disallows crawling, and the public sitemap helper is retained for future activation. The server-side guest gate protects pages, APIs, and assets. Destination breadcrumb JSON-LD reflects actual navigation.
+The metadata helper supplies canonical, Open Graph, and Twitter data. Preview responses carry noindex/nofollow headers, robots.txt disallows crawling, and the public sitemap helper is retained for future activation. Proxy restricts owner routes to explicitly enabled loopback development. Destination breadcrumb JSON-LD reflects actual navigation.
 
 No analytics SDK is loaded. The event seam emits only booking/property-view event type and property ID locally; nothing is transmitted. Search dates stay in URLs and never become availability assertions. Newsletter preview validates explicit consent but never stores or sends input. A future consented analytics/provider layer must define consent, retention, and unsubscribe handling.
 

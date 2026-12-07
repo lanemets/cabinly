@@ -12,20 +12,28 @@ describe("property content", () => {
   it("rejects duplicate records", () =>
     expect(() => validateProperties([properties[0], properties[0]])).toThrow());
   it("resolves slugs and unknown records", () => {
-    expect(getProperty("deep-creek-cabin")?.id).toBe("deep-creek-cabin");
+    expect(getProperty("bumbly")?.id).toBe("bumbly");
     expect(getProperty("unknown")).toBeUndefined();
   });
-  it("allows quotes only for Deep Creek and keeps other samples unavailable", () =>
-    properties.forEach((property) =>
-      expect(getBookingAction(property.bookingConfiguration)).toEqual({
-        kind: property.id === "deep-creek-cabin" ? "preview" : "unavailable",
-      }),
-    ));
+  it("offers only Bumbly and uses the manual booking provider", () => {
+    expect(properties.map((property) => property.slug)).toEqual(["bumbly"]);
+    expect(getProperty("woodland-retreat-demo")).toBeUndefined();
+    expect(getBookingAction(properties[0].bookingConfiguration)).toEqual({
+      kind: "request",
+    });
+  });
 });
 describe("filters", () => {
-  it("combines destination, guest count, and amenities", () => {
+  it("combines filters using supplied facts and leaves unknown capacity unmatched", () => {
+    const verified = {
+      ...properties[0],
+      maxGuests: 6,
+      amenities: ["Fireplace"] as const,
+    };
+    const listings = [{ ...verified, amenities: [...verified.amenities] }];
+    expect(filterProperties(properties, { guests: 2 })).toEqual([]);
     expect(
-      filterProperties(properties, {
+      filterProperties(listings, {
         destination: "deep-creek",
         guests: 6,
         amenities: ["Fireplace"],
@@ -40,7 +48,7 @@ describe("filters", () => {
     ).toHaveLength(0);
   });
   it("returns all records without filters", () =>
-    expect(filterProperties(properties, {})).toHaveLength(2));
+    expect(filterProperties(properties, {})).toHaveLength(1));
 });
 describe("booking safety", () => {
   it("rejects unsafe protocols and credentials", () => {

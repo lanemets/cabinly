@@ -5,7 +5,7 @@ export type PropertyImage = { src: string; alt: string };
 export type SleepingArrangement = { room: string; beds: string };
 export type BookingConfiguration =
   | { provider: "demo" }
-  | { provider: "cabinly-preview" }
+  | { provider: "cabinly-request" }
   | { provider: "hospitable" | "ownerrez"; mode: "hosted"; url: string }
   | {
       provider: "ownerrez";
@@ -31,16 +31,17 @@ export type Property = {
   description: string;
   destinationId: string;
   location: string;
+  address?: string;
   images: PropertyImage[];
   amenities: Amenity[];
-  maxGuests: number;
-  bedrooms: number;
-  bathrooms: number;
-  beds: number;
+  maxGuests?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  beds?: number;
   sleepingArrangements: SleepingArrangement[];
   houseRules: string[];
-  checkInTime: string;
-  checkOutTime: string;
+  checkInTime?: string;
+  checkOutTime?: string;
   nearbyAttractions: string[];
   featured: boolean;
   contentStatus: "preview" | "demonstration" | "verified";

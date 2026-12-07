@@ -7,4 +7,9 @@
 5. Add tests and run formatting, typecheck, lint, unit tests, production build, and desktop/mobile browser checks.
 6. Document content operations, provider setup, environment configuration, and Vercel release gates.
 
-The [private booking preview](BOOKING_PREVIEW.md) adds server-side quotes, a protected guest checkout, and a local owner calendar. Live activation requires verified content and operator information, durable inventory, verified payments, owner authentication, and transactional email.
+## Current rollout
+
+1. **Implemented and tested locally.** Bumbly’s public estimate and email request, plus the opt-in Postgres availability store, invitation form, non-overlapping holds, and Square outbox worker.
+2. **Production schema applied and verified.** Hosted work still includes checking app-runtime connectivity, scoping Preview to an isolated database, and configuring the protected retry scheduler. See the [database guide](BOOKING_DATABASE.md).
+3. **Pending with Square.** Configure Sandbox separately, run a synthetic invoice rehearsal, and complete live activation only after property details, policies, taxes, and the owner’s operational process are approved. See the [Square owner guide](SQUARE_INVOICES.md).
+4. **Follow-up.** Add authenticated owner controls for real blocks and manual confirmation, or use an authorized operating procedure. The current owner calendar is local demonstration data. The [implementation state](IMPLEMENTATION_STATE.md) tracks validation and remaining decisions.

@@ -18,7 +18,7 @@ export type PreviewConfig = {
   blockedDates: readonly DateRange[];
 };
 
-export const deepCreekPreview: PreviewConfig = {
+export const bumblyBooking: PreviewConfig = {
   currency: "USD",
   nightlyCents: 25000,
   cleaningCents: 3000,
@@ -29,7 +29,7 @@ export const deepCreekPreview: PreviewConfig = {
   // Confirm whether cleaning is taxable for each jurisdiction before live activation.
   taxes: [
     {
-      label: "Maryland sales tax",
+      label: "Maryland sales and use tax",
       basisPoints: 600,
       taxable: { accommodation: true, cleaning: true },
     },

@@ -23,11 +23,10 @@ export default function Page() {
         </p>
         <h2>Character over convention.</h2>
         <p>
-          Cabinly is a boutique vacation rental brand, starting with homes owned
-          or managed by one operator in the Deep Creek Lake area of Maryland.
-          Our vision reaches beyond one style or destination: modern cabins,
-          lake houses, mountain retreats, chalets, and other distinctive
-          vacation homes across the US.
+          Cabinly is a boutique vacation rental brand. Our first rental is
+          Bumbly in Accident, Maryland. Our vision reaches beyond one style or
+          destination: modern cabins, lake houses, mountain retreats, chalets,
+          and other distinctive vacation homes across the US.
         </p>
         <h2>Considered hospitality.</h2>
         <p>
@@ -37,8 +36,8 @@ export default function Page() {
           as it is, so you can choose with confidence.
         </p>
         <p className="notice">
-          Cabinly is in preview. Current property images and specifications are
-          illustrative and unverified. Reservations are not open.
+          You can request dates for Bumbly by email. The photographs are
+          illustrative, and payments are currently closed.
         </p>
         <Link className="button" href="/properties">
           Explore the collection ↗

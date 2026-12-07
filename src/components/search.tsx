@@ -3,7 +3,7 @@ import { campaignKeys } from "@/lib/analytics";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MapPin } from "lucide-react";
-import { destinations } from "@/data/content";
+import { destinations, properties } from "@/data/content";
 export function SearchForm() {
   const router = useRouter();
   const [checkIn, setCheckIn] = useState("");
@@ -70,17 +70,19 @@ export function SearchForm() {
           onChange={(e) => setCheckOut(e.target.value)}
         />
       </label>
-      <label>
-        <span>GUESTS</span>
-        <select name="guests" aria-label="Guests">
-          <option value="1">Add guests</option>
-          {[2, 3, 4, 5, 6, 7, 8].map((n) => (
-            <option key={n} value={n}>
-              {n} guests
-            </option>
-          ))}
-        </select>
-      </label>
+      {properties.some((property) => property.maxGuests !== undefined) && (
+        <label className="search-party">
+          <span>GUESTS</span>
+          <select name="guests" aria-label="Guests">
+            <option value="1">Add guests</option>
+            {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <option key={n} value={n}>
+                {n} guests
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <button className="button" type="submit">
         <Search size={18} /> Find my escape
       </button>

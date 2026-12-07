@@ -1,29 +1,19 @@
-# Private booking preview
+# Bumbly booking requests
 
-## Local access
+## Guest flow
 
-Run `npm ci`, copy `.env.example` to `.env.local`, and run `npm run dev`. The dev command binds to loopback. Set `CABINLY_LOCAL_BYPASS=1` for password-free testing on that server, or set `CABINLY_PREVIEW_PASSWORD` and sign in as `guest` when prompted. Open http://127.0.0.1:3000/properties/deep-creek-cabin#booking.
+Bumbly is Cabinly’s only rental. The canonical listing is `/properties/bumbly` and the estimate and request page is `/checkout/bumbly`. Previous Deep Creek Cabin URLs redirect with their query strings. The demonstration listing has been removed.
 
-Set `CABINLY_LOCAL_OWNER=1` and restart the loopback development server to open http://127.0.0.1:3000/owner/calendar. Owner changes persist in browser storage on that origin. You can block, unblock, or reset demonstration ranges. These edits affect only the owner preview and do not sync across devices, change guest quotes, or prevent double bookings. Quotes and completion are derived from URL dates and server configuration. No guest or reservation record is stored.
+In the default mode, guests select dates, review a server-calculated estimate, and use **Request these dates** to open a draft email. They must send that email themselves. This mode stores no booking requests or payment details in Cabinly.
 
-## Guest access before sharing
+Once live payments are approved, the owner verifies availability, holds dates in the operational calendar, agrees dates and total, and privately sends a stay-specific Square invoice. The owner verifies payment in Square, records the booking, and emails separate confirmation. The default site currently accepts date requests only. In the locally tested opt-in flow, guests submit an email and invitation code. Cabinly stores a hold and queues a Square invoice. Owner confirmation remains manual. See the [Square owner guide](SQUARE_INVOICES.md) and [booking database setup](BOOKING_DATABASE.md).
 
-Generate a random password with `openssl rand -hex 32` and set it as the server-only `CABINLY_PREVIEW_PASSWORD`. The hosted app requires at least 24 characters and fails closed if the setting is missing or too short. Share the HTTPS URL and the credentials separately. Rotate the shared password to revoke access. Guest credentials grant no owner access. Both local flags are restricted to loopback development.
+## Pricing and availability
 
-Before sharing, configure hosting-level deployment protection and rate limits for authentication failures across the entire site, including APIs and assets. Enforce HTTPS at the hosting boundary because HTTP Basic credentials are sent with requests. Exclude Authorization from logs and analytics and prevent shared caching of protected responses. Check direct URLs and assets anonymously on the intended host. Robots restrictions and noindex headers guide crawlers. The password gate controls guest access.
+Edit `src/lib/preview/config.ts` for Bumbly. Earliest eligible check-in is December 10, 2026 in America/New_York, with a two-night minimum. Proposed rates are $250 USD per night and $30 USD cleaning per stay. Each proposed tax applies independently to accommodation and cleaning and rounds separately to the nearest cent. The two-night example is $500.00 accommodation, $30.00 cleaning, $31.80 Maryland sales and use tax at 6%, and $42.40 Garrett County accommodation tax at 8%, for $604.20 USD. Confirm registration, rates, taxable fees, and reporting and remittance requirements before accepting payment.
 
-## Pricing and calendar
+Configured server blocks use half-open date ranges with checkout excluded. An eligible night may still be unavailable. The browser-local owner calendar is available only in opted-in loopback development. Set `CABINLY_LOCAL_OWNER=1` in `.env.local` and visit `http://127.0.0.1:3000/owner/calendar`. Local edits never affect guest quotes. In default mode, use a private operational calendar for real holds. In database-backed mode, record real holds, bookings, and owner blocks in Postgres so all Cabinly requests use the same inventory.
 
-Edit `src/lib/preview/config.ts` for the Deep Creek Cabin. The preview opens December 10, 2026 in America/New_York, with a two-night minimum and non-refundable cancellation policy. The rate is $250 per night plus $30 cleaning per stay. Maryland sales tax (6%) and Garrett County accommodation tax (8%) each apply independently to accommodation and cleaning in the preview. Each tax rounds separately to the nearest cent. A two-night quote totals $604.20. Confirm the tax rates and cleaning-fee treatment for each jurisdiction before activation.
+## Public site and owner setup
 
-Configure actual owner-supplied blocks in `blockedDates` as `{ checkIn, checkOut }` strings in YYYY-MM-DD format. The end date is excluded, so a stay can check out at the start of a block. The baseline calendar contains no invented blocks. An eligible night is still unverified, and a quote creates neither a hold nor a reservation. Cabinly uses its own calendar without Airbnb or Vrbo synchronization. The demonstration listing has no preview pricing or checkout.
-
-## Live activation
-
-The ports in `src/lib/preview/integrations.ts` reject live actions. The reserved environment names in `.env.example` outline future server settings. Implement and verify the integrations together before exposing live checkout. Adding credentials alone leaves preview behavior in place.
-
-1. Replace the configured calendar with a durable reservation and availability store, such as Postgres. Enforce overlapping-stay prevention atomically for reservations and temporary holds. Authenticate and authorize owner calendar operations. Block personal stays and outside bookings manually.
-2. Create Stripe hosted Checkout sessions from server-validated holds and pricing. Coordinate hold expiration with payment-session expiration. Enter payout and bank details directly in Stripe.
-3. Verify Stripe webhook signatures and make event processing idempotent. Confirm instantly after verified payment and a successful durable reservation write. Reconcile and recover payments if reservation confirmation fails. Implement authorized cancellation and refund workflows.
-4. Send transactional emails after confirmation and support retries and delivery tracking. Configure the server-side owner recipient as `lanemets.vv@gmail.com` when the integration is activated.
-5. Confirm tax registration, reporting, and remittance, property facts, and guest-facing policies before live activation.
+Run `npm ci`, then `npm run dev`. Guest routes, pricing, contact and policy pages are public. Noindex/nofollow and the absence of a sitemap keep the preview out of search discovery by design. These directives and an unlisted URL do not restrict access. Use the Vercel production URL designated for anonymous visitors and test signed out. See the [implementation state](IMPLEMENTATION_STATE.md) for launch blockers and completed checks.

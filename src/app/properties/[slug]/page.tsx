@@ -1,4 +1,8 @@
+import { bookingCalendar } from "@/lib/booking/database";
+import { invoiceConfig } from "@/lib/booking/config";
 import Image from "next/image";
+import { contactEmail } from "@/data/content";
+import { formatUsd } from "@/lib/preview/quote";
 import { getPropertyExperiences } from "@/lib/experiences";
 import { PropertyView } from "@/components/property-view";
 import { notFound } from "next/navigation";
@@ -48,6 +52,7 @@ export default async function Page({
   const p = getProperty(slug);
   if (!p) notFound();
   const preview = getPreviewProperty(slug);
+  const invoicesEnabled = Boolean(invoiceConfig());
   const dates = readDates(await searchParams);
   const isPreview = p.contentStatus !== "verified";
   const related = getProperties().filter((x) => x.id !== p.id);
@@ -82,7 +87,7 @@ export default async function Page({
           <h1>{p.name}</h1>
           <p className="location">
             <MapPin size={16} />
-            {p.location}
+            {p.address ?? p.location}
           </p>
           <p className="property-evocation">{p.shortDescription}</p>
           <a className="button light-button" href="#booking">
@@ -104,10 +109,8 @@ export default async function Page({
         </nav>
         {isPreview && (
           <p className="notice">
-            Preview only. Photography is illustrative. All capacities,
-            amenities, sleeping arrangements, and house rules below are sample
-            content awaiting verification. This property is not available to
-            book.
+            Illustrative photography does not depict {p.name}. Contact Cabinly
+            for accommodation details before making travel plans.
           </p>
         )}
         <div className="detail-layout">
@@ -116,20 +119,28 @@ export default async function Page({
               <p className="eyebrow">THE EXPERIENCE OF STAYING HERE</p>
               <h2>A different rhythm.</h2>
               <p>{p.shortDescription}</p>
-              <div className="property-specs">
-                <span>
-                  <Users />
-                  {p.maxGuests} guests
-                </span>
-                <span>
-                  <BedDouble />
-                  {p.bedrooms} bedrooms · {p.beds} beds
-                </span>
-                <span>
-                  <Bath />
-                  {p.bathrooms} baths
-                </span>
-              </div>
+              {(p.maxGuests || p.bedrooms || p.bathrooms) && (
+                <div className="property-specs">
+                  {p.maxGuests && (
+                    <span>
+                      <Users />
+                      {p.maxGuests} guests
+                    </span>
+                  )}
+                  {p.bedrooms && (
+                    <span>
+                      <BedDouble />
+                      {p.bedrooms} bedrooms{p.beds ? ` · ${p.beds} beds` : ""}
+                    </span>
+                  )}
+                  {p.bathrooms && (
+                    <span>
+                      <Bath />
+                      {p.bathrooms} baths
+                    </span>
+                  )}
+                </div>
+              )}
               <p>{p.description}</p>
             </section>
             <section>
@@ -168,64 +179,87 @@ export default async function Page({
               <Gallery images={p.images} illustrative={isPreview} />
             </section>
             <section id="essentials">
-              <p className="eyebrow">
-                {isPreview ? "SAMPLE AMENITIES" : "AMENITIES"}
-              </p>
-              <h2>The comforts of a good stay.</h2>
-              <ul className="amenity-grid">
-                {p.amenities.map((a) => (
-                  <li key={a}>
-                    <Check size={17} />
-                    {a}
-                    {isPreview && " · unverified"}
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section>
-              <h2>Room to rest.</h2>
-              <div className="sleep-grid">
-                {p.sleepingArrangements.map((s) => (
-                  <div key={s.room}>
-                    <BedDouble />
-                    <h3>{s.room}</h3>
-                    <p>{s.beds}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-            <section>
-              <h2>Good to know.</h2>
-              <p>
-                Check-in: {p.checkInTime}
-                <br />
-                Check-out: {p.checkOutTime}
-              </p>
-              <h3>House rules</h3>
-              {p.houseRules.map((r) => (
-                <p key={r}>{r}</p>
+              <h2>Stay essentials.</h2>
+              {p.amenities.length > 0 && (
+                <ul className="amenity-grid">
+                  {p.amenities.map((amenity) => (
+                    <li key={amenity}>
+                      <Check size={17} />
+                      {amenity}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {p.sleepingArrangements.length > 0 && (
+                <ul className="sleep-grid">
+                  {p.sleepingArrangements.map((room) => (
+                    <li key={room.room}>
+                      {room.room} · {room.beds}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {p.checkInTime && <p>Check-in: {p.checkInTime}</p>}
+              {p.checkOutTime && <p>Check-out: {p.checkOutTime}</p>}
+              {p.houseRules.map((rule) => (
+                <p key={rule}>{rule}</p>
               ))}
               <p>
-                {preview
-                  ? "Preview rates, minimum stay, and cancellation terms appear in checkout. Arrival details and the rental agreement are pending."
-                  : "Booking terms are unavailable for this demonstration property."}
+                For occupancy, accessibility, amenities, arrival details, or
+                house rules, email{" "}
+                <a className="text-link" href={`mailto:${contactEmail}`}>
+                  {contactEmail}
+                </a>
+                .
               </p>
             </section>
+            {preview && (
+              <section>
+                <h2>Rates and booking.</h2>
+                <p>
+                  {formatUsd(preview.config.nightlyCents)} USD per night and{" "}
+                  {formatUsd(preview.config.cleaningCents)} USD cleaning per
+                  stay. Minimum stay is {preview.config.minimumNights} nights.
+                  Earliest eligible check-in is{" "}
+                  <time dateTime={preview.config.opensOn}>
+                    {new Intl.DateTimeFormat("en-US", {
+                      dateStyle: "long",
+                      timeZone: "UTC",
+                    }).format(new Date(preview.config.opensOn + "T00:00:00Z"))}
+                  </time>
+                  .
+                </p>
+                <p>
+                  Proposed taxes on accommodation and cleaning:{" "}
+                  {preview.config.taxes
+                    .map((tax) => `${tax.label} (${tax.basisPoints / 100}%)`)
+                    .join(" and ")}
+                  . Select dates for an itemized estimate.
+                </p>
+                <p>
+                  Proposed guest cancellation policy is non-refundable, subject
+                  to applicable law and written exceptions.{" "}
+                  {invoicesEnabled
+                    ? "Booking requires an invitation."
+                    : "Payments are currently closed."}
+                </p>
+                <Link className="text-link" href="/terms">
+                  Read the draft booking policies ↗
+                </Link>
+              </section>
+            )}
             <section>
-              <h2>A mountain escape in Maryland.</h2>
-              <p>
-                The property is planned for the Deep Creek Lake area. Its exact
-                location and distances are not yet verified.
-              </p>
+              <h2>Explore western Maryland.</h2>
               <Link href="/destinations/deep-creek-lake" className="text-link">
-                Explore Deep Creek Lake ↗
+                Explore the Deep Creek Lake area ↗
               </Link>
-              <h3>Places to explore in the region</h3>
-              <ul>
-                {p.nearbyAttractions.map((a) => (
-                  <li key={a}>{a}</li>
-                ))}
-              </ul>
+              {p.nearbyAttractions.length > 0 && (
+                <ul>
+                  {p.nearbyAttractions.map((attraction) => (
+                    <li key={attraction}>{attraction}</li>
+                  ))}
+                </ul>
+              )}
             </section>
             <section>
               <h2>Before you arrive.</h2>
@@ -238,29 +272,27 @@ export default async function Page({
                 slug={p.slug}
                 dates={dates}
                 earliest={earliestCheckIn(preview.config)}
-                blocks={await configuredCalendar(preview.config).blockedRanges(
-                  p.id,
-                )}
+                blocks={await bookingCalendar(
+                  configuredCalendar(preview.config),
+                ).blockedRanges(p.id)}
                 minimumNights={preview.config.minimumNights}
+                invoicesEnabled={invoicesEnabled}
               />
             ) : (
               <BookingWidget />
             )}
           </aside>
         </div>
-        <section className="section">
-          <p className="eyebrow">KEEP EXPLORING</p>
-          <h2>Another place to pause.</h2>
-          {related.length ? (
+        {related.length > 0 && (
+          <section className="section">
+            <h2>Explore more stays.</h2>
             <div className="property-grid">
-              {related.map((r) => (
-                <PropertyCard property={r} key={r.id} />
+              {related.map((property) => (
+                <PropertyCard property={property} key={property.id} />
               ))}
             </div>
-          ) : (
-            <p>More stays are on the horizon.</p>
-          )}
-        </section>
+          </section>
+        )}
       </div>
       <a className="button mobile-book" href="#booking">
         View booking information

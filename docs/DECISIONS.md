@@ -17,3 +17,11 @@
 - Brand refinement: “Exceptional stays. Beautiful places.” uses a typographic identity, charcoal/ivory palette, full-width contemporary interior study, and editorial layouts. Existing property photos and demo safeguards remain unchanged. See DESIGN.md. E2E uses port 3100 so an active local dev preview can remain on port 3000.
 
 - Experiential redesign (November 2, 2026): “Some places stay with you” leads a cinematic, experience-first narrative. Typed experience pages and evidence-gated property associations extend the repository pattern; no booking engine or external service was introduced. Preview properties retain noindex and unconfigured PMS states. Practical catalog filters remain; only editorial collection cards minimize metadata.
+
+## Booking decisions (December 6, 2026)
+
+- Bumbly is the only listing. Guest pages are public and carry noindex directives. Invitation codes protect the automated booking submission when enabled.
+- Square Invoices is the billing provider. The owner verifies payment and confirms the booking separately. A payment receipt records payment only.
+- PostgreSQL enforces non-overlapping holds, owner blocks, and confirmed bookings. A transactional outbox keeps invoice work recoverable, with stable Square idempotency keys and stored checkpoints.
+- Owner blocks and bookings from outside Cabinly must be recorded in the authoritative calendar before the automated flow is used. The browser-local owner calendar is for demonstration.
+- The database and invoice flow stays opt-in. Validate it with disposable or isolated Postgres and Square Sandbox before applying production settings. [Implementation state](IMPLEMENTATION_STATE.md)

@@ -1,47 +1,60 @@
+import Link from "next/link";
+import { contactEmail } from "@/data/content";
 import { metadata as seo } from "@/lib/seo";
+
 export const metadata = seo(
-  "Terms of use",
-  "Terms for browsing the Cabinly preview. Booking policies will be supplied before reservations open.",
+  "Booking policies for Bumbly",
+  "Cabinly’s draft booking, cancellation, refund, and payment dispute policies for owner review.",
   "/terms",
 );
+
 export default function Page() {
   return (
     <article className="shell page-space editorial">
-      <p className="eyebrow">TERMS · PREVIEW NOTICE</p>
-      <h1>A few ground rules.</h1>
-      <p>
-        Updated November 1, 2026. These preview terms require operator and legal
-        review before public launch.
+      <h1>Booking policies for Bumbly.</h1>
+      <p className="notice">
+        Draft for owner review. These are proposed policies. Payments are
+        currently closed.
       </p>
-      <h2>Preview content</h2>
+      <h2>Requesting and confirming a stay</h2>
       <p>
-        This website presents sample rental content. Images are illustrative.
-        Capacities, amenities, sleeping arrangements, and rules are not
-        verified. The demonstration property is not a real offer to rent. Do not
-        rely on preview information to make travel arrangements.
+        An emailed request and estimate leave dates unreserved. Cabinly checks
+        availability and agrees the dates, total in USD, applicable terms, and
+        deadline with you before any payment. When payments open, the owner
+        sends a Square invoice for that stay. The booking is confirmed when
+        Cabinly emails a separate confirmation after verifying payment. A
+        payment receipt is evidence of payment only.
       </p>
-      <h2>No reservations on this preview</h2>
+      <h2>Guest cancellation</h2>
       <p>
-        Search results do not establish availability. No payment, booking
-        confirmation, or rental agreement is created by using this website.
+        The proposed policy is non-refundable for guest cancellations, subject
+        to applicable law and any exceptions disclosed in your written booking
+        terms. Contact Cabinly promptly to request a cancellation.
       </p>
-      <h2>Future booking terms</h2>
+      <h2>Owner cancellation or unavailable accommodation</h2>
       <p>
-        After activation, the configured booking provider will present current
-        rates, fees, taxes, availability, cancellation rules, house rules, and
-        rental terms before confirmation. Those property-specific terms govern
-        the reservation.
+        If Cabinly cancels or cannot provide the agreed accommodation, Cabinly
+        will return the full amount paid for the stay. Cabinly may offer a
+        replacement or different dates, which you can choose to accept.
       </p>
-      <h2>Responsible use</h2>
+      <h2>Duplicate payments, errors, and disputes</h2>
       <p>
-        Use this site lawfully and do not attempt to interfere with its
-        operation. External resources may have separate terms.
+        Contact Cabinly if you are charged twice, charged the wrong amount, or
+        see a charge you don’t recognize. Cabinly will review the payment,
+        refund verified duplicates and overcharges, and explain the outcome.
+        Refunds are issued through Square to the original payment method. You
+        can contact your card issuer about a disputed charge.
       </p>
-      <h2>Operator details</h2>
       <p>
-        The business identity, verified contact, jurisdiction, and final rental
-        and website policies must be added before launch. See our contact page
-        for current status.
+        For cancellations, refunds, or payment disputes, email{" "}
+        <a className="text-link" href={`mailto:${contactEmail}`}>
+          {contactEmail}
+        </a>
+        . See also our{" "}
+        <Link className="text-link" href="/privacy">
+          privacy notice
+        </Link>
+        .
       </p>
     </article>
   );

@@ -1,51 +1,48 @@
+import { contactEmail } from "@/data/content";
 import { metadata as seo } from "@/lib/seo";
+
 export const metadata = seo(
-  "Privacy",
-  "How the Cabinly preview handles browsing, newsletter input, and third-party booking links.",
+  "Cabinly privacy notice",
+  "How Cabinly handles date estimates, email booking requests, and future Square payments.",
   "/privacy",
 );
+
 export default function Page() {
   return (
     <article className="shell page-space editorial">
-      <p className="eyebrow">PRIVACY · PREVIEW NOTICE</p>
-      <h1>Your privacy matters.</h1>
-      <p>
-        Updated November 1, 2026. This notice describes this preview and must be
-        reviewed with the operator’s legal identity, contact details, and
-        configured services before launch.
+      <h1>Privacy notice.</h1>
+      <p className="notice">
+        This notice describes the current site. The owner will review it before
+        payments open.
       </p>
-      <h2>Information in this preview</h2>
+      <h2>Browsing and estimates</h2>
       <p>
-        There is no reservation database, payment form, or active email
-        marketing service. Newsletter input is not sent or saved. Search
-        preferences remain in page URLs; do not put personal or sensitive
-        information in them.
+        Selected dates appear in the quote URL. Hosting services may log
+        ordinary request information. The quote page requires no guest identity,
+        payment details, or account. There is no visitor analytics integration.
+        The newsletter demo does not send or save submissions.
       </p>
-      <h2>Hosting and analytics</h2>
+      <h2>Email booking requests</h2>
       <p>
-        No third-party analytics scripts or marketing cookies are enabled by
-        default. A hosting provider may process ordinary request information
-        such as IP address and browser details for delivery and security. The
-        operator must document the selected provider’s retention and privacy
-        practices before launch.
+        When you send a request from your email app, Cabinly receives your email
+        address and the details you choose to include. Cabinly uses the message
+        to respond and coordinate your request. Guest correspondence and booking
+        records are kept outside the public website. Please leave card details
+        and identity documents out of email.
       </p>
-      <h2>Booking partners</h2>
+      <h2>Future Square payments</h2>
       <p>
-        If a booking link or widget is enabled, that provider will process
-        booking and payment information under its own terms and privacy notice.
-        Review those notices before submitting personal information.
+        When payments open, Square’s hosted invoice page will collect and
+        process payment details. Cabinly will use payment records to reconcile
+        bookings, handle refunds and disputes, and meet recordkeeping
+        obligations.
       </p>
-      <h2>Marketing and your choices</h2>
       <p>
-        Future newsletter signup requires explicit consent and an unsubscribe
-        mechanism. Marketing tracking must stay disabled until the relevant
-        consent and privacy requirements are implemented.
-      </p>
-      <h2>Contact and requests</h2>
-      <p>
-        A verified privacy contact and applicable access, correction, deletion,
-        and retention procedures must be published before personal information
-        is collected. See the contact page for current channel status.
+        For privacy questions or requests, email{" "}
+        <a className="text-link" href={`mailto:${contactEmail}`}>
+          {contactEmail}
+        </a>
+        .
       </p>
     </article>
   );

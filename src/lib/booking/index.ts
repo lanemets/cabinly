@@ -1,7 +1,7 @@
 import type { BookingConfiguration } from "@/types";
 export type BookingAction =
   | { kind: "unavailable" }
-  | { kind: "preview" }
+  | { kind: "request" }
   | { kind: "hosted"; url: string }
   | { kind: "embed"; widgetId: string; propertyId: string; url: string };
 export interface BookingProvider {
@@ -19,7 +19,8 @@ export function safeBookingUrl(raw: string) {
 }
 const hosted: BookingProvider = {
   resolve(c) {
-    if (c.provider === "demo" || c.provider === "cabinly-preview") return { kind: "unavailable" };
+    if (c.provider === "demo" || c.provider === "cabinly-request")
+      return { kind: "unavailable" };
     const url = safeBookingUrl(c.mode === "hosted" ? c.url : c.hostedUrl);
     if (!url) return { kind: "unavailable" };
     if (c.mode === "embed") {
@@ -37,7 +38,7 @@ const hosted: BookingProvider = {
 };
 const providers: Record<BookingConfiguration["provider"], BookingProvider> = {
   demo: { resolve: () => ({ kind: "unavailable" }) },
-  "cabinly-preview": { resolve: () => ({ kind: "preview" }) },
+  "cabinly-request": { resolve: () => ({ kind: "request" }) },
   ownerrez: hosted,
   hospitable: hosted,
 };

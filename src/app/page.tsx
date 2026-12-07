@@ -11,7 +11,7 @@ import { getExperiences } from "@/lib/experiences";
 import { metadata as seo } from "@/lib/seo";
 export const metadata = seo(
   "Some places stay with you.",
-  "Extraordinary escapes designed around the moments that matter. Explore Cabinly’s collection previews and four ways to experience the art of getting away.",
+  "Extraordinary escapes designed around the moments that matter. Explore Bumbly in Accident, Maryland, and four ways to experience the art of getting away.",
   "/",
 );
 export default function Home() {
@@ -20,8 +20,8 @@ export default function Home() {
       <section className="cinematic-hero" aria-labelledby="hero-heading">
         <Image
           className="hero-photo"
-          src="/images/woodland.jpg"
-          alt="Illustrative chalet reflected in still water on a winter evening; not a verified Cabinly rental"
+          src="/images/hero.jpg"
+          alt="Illustrative vacation rental scenery; does not depict Bumbly"
           fill
           priority
           sizes="100vw"
@@ -93,7 +93,7 @@ export default function Home() {
         <p className="intro-copy">
           Our first chapter begins in Deep Creek Lake, Maryland.
           <br />
-          Two property previews. Many possibilities.
+          Meet Bumbly, our first vacation rental.
         </p>
         <div className="property-grid editorial-collection">
           {getProperties().map((p) => (
@@ -211,12 +211,12 @@ export default function Home() {
               [
                 "03",
                 "A personal connection",
-                "Clear information and a direct route to the people behind each stay, when our verified contact channel opens.",
+                "Clear information and a direct route to Cabinly for questions about Bumbly.",
               ],
               [
                 "04",
                 "Direct, made simple",
-                "Explore a date-based quote for The Deep Creek Cabin. Payments and reservations will open after the booking services are connected and verified.",
+                "Choose dates for Bumbly, review the estimate, and email Cabinly to request your stay.",
               ],
             ].map(([n, title, copy]) => (
               <article key={n}>
@@ -236,13 +236,13 @@ export default function Home() {
             <br />
             room for away.
           </h2>
-          <p>Know your dates? Start with destination and party size.</p>
+          <p>Know your dates? Start planning a stay at Bumbly.</p>
         </div>
         <div>
           <SearchForm />
           <p className="search-disclaimer">
-            Search explores local property data. Dates are preferences, not
-            verified availability. Preview listings are not bookable.
+            Dates entered here are preferences. Cabinly confirms availability
+            after reviewing your request.
           </p>
         </div>
       </section>

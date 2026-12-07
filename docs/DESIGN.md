@@ -14,7 +14,7 @@ The homepage follows a deliberate narrative: immersive hero → philosophy → a
 
 ## Experience architecture
 
-`Experience` and `ExperienceAssociation` live in `src/types/index.ts`; content lives in `src/data/experiences.ts`. Repositories in `src/lib/experiences.ts` serve index/detail pages and verified property matches. Eligible associations require a `verified` property, `verified` association, and nonempty evidence. Current properties remain preview/demonstration content with empty associations. Never turn an amenity sample into an experience claim.
+`Experience` and `ExperienceAssociation` live in `src/types/index.ts`; content lives in `src/data/experiences.ts`. Repositories in `src/lib/experiences.ts` serve index/detail pages and verified property matches. Eligible associations require a `verified` property, `verified` association, and nonempty evidence. Bumbly has no verified associations. Never turn an amenity sample into an experience claim.
 
 A verified property status is a publication gate: the operator must verify the full listing, actual photos, policies, location, and relevant evidence before changing it. It also enables property indexing/sitemap inclusion. PMS activation remains separate and must be tested. No experience packages, events, wellness services, or guided activities are sold by these pages.
 
@@ -29,3 +29,7 @@ Mobile gets a cinematic stacked introduction, single-column stories, usable imag
 ## Validation
 
 Retain filtering, dates/UTM flow, truthful booking/newsletter states, routes, metadata, mobile navigation, and accessible gallery assertions. Add tests for experience matching safeguards, every experience route, empty states, and access from the property introduction to booking and essentials. Review desktop/mobile renders alongside production build, strict type checking, lint, and unit/browser tests. No claim of independent WCAG or Core Web Vitals certification is made.
+
+## Bumbly booking requests
+
+The launch experience presents one rental, Bumbly, using the existing editorial layout. The property calendar leads to an itemized USD estimate. The default request opens an email draft. The opt-in database flow presents a guest email field and invitation code, then acknowledges the queued invoice request. Keep guest estimates, payment status, and owner confirmation visually and verbally distinct. Label illustrative photographs and publish capacity, amenities, and room details only after verification.

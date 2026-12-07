@@ -49,35 +49,34 @@ export function PropertyCard({
           </PropertyLink>
         </h3>
         <p>{p.shortDescription}</p>
-        {variant === "catalog" && (
-          <>
+        {variant === "catalog" &&
+          (p.maxGuests || p.bedrooms || p.bathrooms) && (
             <div className="property-specs">
-              <span>
-                <Users size={15} />
-                {p.maxGuests} guests
-              </span>
-              <span>
-                <BedDouble size={15} />
-                {p.bedrooms} bedrooms
-              </span>
-              <span>
-                <Bath size={15} />
-                {p.bathrooms} baths
-              </span>
+              {p.maxGuests && (
+                <span>
+                  <Users size={15} />
+                  {p.maxGuests} guests
+                </span>
+              )}
+              {p.bedrooms && (
+                <span>
+                  <BedDouble size={15} />
+                  {p.bedrooms} bedrooms
+                </span>
+              )}
+              {p.bathrooms && (
+                <span>
+                  <Bath size={15} />
+                  {p.bathrooms} baths
+                </span>
+              )}
             </div>
-            <p className="amenity-line">
-              {p.amenities.slice(0, 3).join(" · ")}
-            </p>
-          </>
+          )}
+        {variant === "catalog" && p.amenities.length > 0 && (
+          <p className="amenity-line">{p.amenities.slice(0, 3).join(" · ")}</p>
         )}
         {p.contentStatus !== "verified" && (
-          <small>
-            {p.contentStatus === "demonstration"
-              ? "Demonstration property · "
-              : "Property preview · "}
-            Illustrative photography
-            {variant === "catalog" && " · Sample specifications"}
-          </small>
+          <small>Illustrative photography</small>
         )}
         {variant === "editorial" && (
           <PropertyLink

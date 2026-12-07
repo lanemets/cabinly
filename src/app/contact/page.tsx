@@ -1,44 +1,35 @@
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout";
+import { contactEmail } from "@/data/content";
 import { metadata as seo } from "@/lib/seo";
+
 export const metadata = seo(
   "Contact Cabinly",
-  "Questions about a future Cabinly stay? Find our contact information and booking status.",
+  "Contact Cabinly about Bumbly, booking requests, cancellations, refunds, and payment concerns.",
   "/contact",
 );
+
 export default function Page() {
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-  const valid = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   return (
     <div className="shell page-space">
       <Breadcrumbs items={[{ label: "Contact" }]} />
       <div className="editorial">
-        <p className="eyebrow">LET’S MAKE IT PERSONAL</p>
-        <h1>
-          A good stay starts
-          <br />
-          with a conversation.
-        </h1>
+        <h1>Contact Cabinly.</h1>
         <p className="page-intro">
-          Questions about a property or planning a future getaway? We’d love to
-          help once our contact channel is open.
+          Email us with questions about Bumbly, a booking request, a
+          cancellation, a refund, or a payment you don’t recognize.
         </p>
-        {valid ? (
-          <a className="button" href={"mailto:" + email}>
-            Email Cabinly ↗
-          </a>
-        ) : (
-          <div className="notice">
-            <h2>Contact details coming soon.</h2>
-            <p>
-              The operator has not yet provided a verified email address or
-              phone number. There is no monitored contact form in this preview.
-            </p>
-          </div>
-        )}
-        <h2>Already have a reservation?</h2>
+        <a className="button" href={`mailto:${contactEmail}`}>
+          {contactEmail}
+        </a>
+        <h2>Planning a stay?</h2>
         <p>
-          Use the contact details in your booking provider’s confirmation. This
-          preview cannot look up, change, or cancel reservations.
+          Choose dates on{" "}
+          <Link className="text-link" href="/properties/bumbly#booking">
+            Bumbly’s calendar
+          </Link>{" "}
+          to prepare an estimate and email your request. Please keep card and
+          bank details out of email.
         </p>
       </div>
     </div>

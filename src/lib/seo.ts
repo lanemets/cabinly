@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-const privatePreview = true;
+const bookingPreview = true;
 const raw = process.env.NEXT_PUBLIC_SITE_URL || "https://cabinly.example";
 export const siteUrl = new URL(raw);
 if (!["http:", "https:"].includes(siteUrl.protocol))
@@ -34,6 +34,6 @@ export function metadata(
       description,
       images: ["/images/interior.jpg"],
     },
-    robots: { index: !privatePreview && !noindex, follow: !privatePreview },
+    robots: { index: !bookingPreview && !noindex, follow: !bookingPreview },
   };
 }

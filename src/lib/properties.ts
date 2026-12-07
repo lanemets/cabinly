@@ -15,7 +15,7 @@ export function filterProperties(items: Property[], f: Filters) {
   return items.filter(
     (p) =>
       (!f.destination || p.destinationId === f.destination) &&
-      (!f.guests || p.maxGuests >= f.guests) &&
+      (!f.guests || (p.maxGuests !== undefined && p.maxGuests >= f.guests)) &&
       (!f.amenities?.length ||
         f.amenities.every((a) =>
           p.amenities.includes(a as Property["amenities"][number]),
@@ -30,8 +30,8 @@ export function validateProperties(items: Property[]) {
       ids.has(p.id) ||
       slugs.has(p.slug) ||
       !p.images.length ||
-      !Number.isInteger(p.maxGuests) ||
-      p.maxGuests < 1 ||
+      (p.maxGuests !== undefined &&
+        (!Number.isInteger(p.maxGuests) || p.maxGuests < 1)) ||
       !destinations.some((d) => d.id === p.destinationId) ||
       !p.seo.description
     )

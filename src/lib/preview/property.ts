@@ -1,12 +1,12 @@
 import { getProperty } from "@/lib/properties";
 import { getBookingAction } from "@/lib/booking";
-import { deepCreekPreview } from "./config";
+import { bumblyBooking } from "./config";
 
 export function getPreviewProperty(slug: string) {
   const property = getProperty(slug);
   if (
-    property?.id === "deep-creek-cabin" &&
-    getBookingAction(property.bookingConfiguration).kind === "preview"
+    property?.id === "bumbly" &&
+    getBookingAction(property.bookingConfiguration).kind === "request"
   )
-    return { property, config: deepCreekPreview };
+    return { property, config: bumblyBooking };
 }

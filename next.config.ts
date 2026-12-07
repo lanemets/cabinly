@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
-  // Serve local photos through the same authenticated request as other assets.
-  // The optimizer's internal image fetch does not inherit guest credentials.
-  images: { unoptimized: true },
+  async redirects() {
+    return ["/properties", "/checkout", "/api/preview/quote"].map((prefix) => ({
+      source: prefix + "/deep-creek-cabin",
+      destination: prefix + "/bumbly",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

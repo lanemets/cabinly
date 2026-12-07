@@ -1,21 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { deepCreekPreview as config } from "@/lib/preview/config";
+import { bumblyBooking as config } from "@/lib/preview/config";
 import { quoteStay } from "@/lib/preview/quote";
 import { calendarDay, earliestCheckIn } from "@/lib/preview/availability";
 import { unblock } from "@/lib/preview/dates";
-import { guestAccess, localOwnerAccess } from "@/lib/preview/access";
+import { localOwnerAccess } from "@/lib/preview/access";
 import { liveIntegrations } from "@/lib/preview/integrations";
 import { getPreviewProperty } from "@/lib/preview/property";
 
 const beforeOpening = new Date("2026-12-06T14:00:00Z");
 const range = (checkIn: string, checkOut: string) => ({ checkIn, checkOut });
 const quote = (checkIn: string, checkOut: string) =>
-  quoteStay(
-    "deep-creek-cabin",
-    config,
-    range(checkIn, checkOut),
-    beforeOpening,
-  );
+  quoteStay("bumbly", config, range(checkIn, checkOut), beforeOpening);
 
 describe("Cabinly quotes", () => {
   it("quotes exactly two nights at opening with separately rounded taxes", async () => {
@@ -26,7 +21,7 @@ describe("Cabinly quotes", () => {
       total: 60420,
       availability: "unverified",
       taxes: [
-        { label: "Maryland sales tax", basisPoints: 600, cents: 3180 },
+        { label: "Maryland sales and use tax", basisPoints: 600, cents: 3180 },
         {
           label: "Garrett County accommodation tax",
           basisPoints: 800,
@@ -53,7 +48,7 @@ describe("Cabinly quotes", () => {
 
   it("keeps taxable components independent and rounds half a cent up", async () => {
     const result = await quoteStay(
-      "deep-creek-cabin",
+      "bumbly",
       {
         ...config,
         cleaningCents: 25,
@@ -96,7 +91,7 @@ describe("Cabinly quotes", () => {
     const availability = { blockedRanges: vi.fn(async () => blocks) };
     const validate = (start: string, end: string) =>
       quoteStay(
-        "deep-creek-cabin",
+        "bumbly",
         config,
         range(start, end),
         beforeOpening,
@@ -112,7 +107,7 @@ describe("Cabinly quotes", () => {
     );
     expect(await validate("2026-12-10", "2026-12-13")).toHaveProperty("error");
     expect(await validate("2026-12-15", "2026-12-17")).toHaveProperty("error");
-    expect(availability.blockedRanges).toHaveBeenCalledWith("deep-creek-cabin");
+    expect(availability.blockedRanges).toHaveBeenCalledWith("bumbly");
     expect(calendarDay("2026-12-12", config.opensOn, blocks)).toBe("Blocked");
     expect(calendarDay("2026-12-09", config.opensOn, blocks)).toBe(
       "Outside preview",
@@ -151,19 +146,18 @@ describe("Cabinly quotes", () => {
 
 afterEach(() => vi.unstubAllEnvs());
 
-it("fails closed in production and keeps owner access independent", () => {
+it("allows owner access only in opted-in loopback development", () => {
   vi.stubEnv("NODE_ENV", "production");
-  vi.stubEnv("CABINLY_PREVIEW_PASSWORD", "");
-  vi.stubEnv("CABINLY_LOCAL_BYPASS", "1");
   vi.stubEnv("CABINLY_LOCAL_OWNER", "1");
   const request = new Request("http://127.0.0.1/owner/calendar", {
     headers: { host: "127.0.0.1", "x-forwarded-for": "127.0.0.1" },
   });
-  expect(guestAccess(request)).toBe("unconfigured");
   expect(localOwnerAccess(request)).toBe(false);
   vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("VERCEL_ENV", "preview");
+  expect(localOwnerAccess(request)).toBe(false);
+  vi.stubEnv("VERCEL_ENV", undefined);
   vi.stubEnv("CABINLY_LOCAL_OWNER", "0");
-  expect(guestAccess(request)).toBe("allowed");
   expect(localOwnerAccess(request)).toBe(false);
   vi.stubEnv("CABINLY_LOCAL_OWNER", "1");
   expect(localOwnerAccess(request)).toBe(true);

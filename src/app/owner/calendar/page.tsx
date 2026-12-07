@@ -5,7 +5,7 @@ import {
   configuredCalendar,
   earliestCheckIn,
 } from "@/lib/preview/availability";
-import { deepCreekPreview } from "@/lib/preview/config";
+import { bumblyBooking } from "@/lib/preview/config";
 import { localOwnerAccess } from "@/lib/preview/access";
 
 export const metadata = { title: "Local owner calendar" };
@@ -25,10 +25,13 @@ export default async function LocalOwnerCalendar() {
         do not sync across devices, affect guest quotes, create reservations, or
         prevent real double bookings.
       </p>
+      <p>
+        Use a separate operational calendar to hold dates and record bookings.
+      </p>
       <OwnerCalendar
-        earliest={earliestCheckIn(deepCreekPreview)}
-        configured={await configuredCalendar(deepCreekPreview).blockedRanges(
-          "deep-creek-cabin",
+        earliest={earliestCheckIn(bumblyBooking)}
+        configured={await configuredCalendar(bumblyBooking).blockedRanges(
+          "bumbly",
         )}
       />
     </section>

@@ -17,13 +17,9 @@ export function ExperienceMatches({ experienceId }: { experienceId: string }) {
         <div className="experience-empty">
           <p className="eyebrow">A CHAPTER STILL TAKING SHAPE</p>
           <h3>Verified stays are on the horizon.</h3>
-          <p>
-            Our current properties are previews. No stays have been verified for
-            this experience yet, and no activities or services are included or
-            bookable here.
-          </p>
+          <p>Bumbly has no verified match for this experience.</p>
           <Link href="/properties" className="text-link">
-            Browse all property previews <span aria-hidden="true">↗</span>
+            Explore Bumbly <span aria-hidden="true">↗</span>
           </Link>
         </div>
       )}

@@ -10,32 +10,37 @@ async function settlePhotos(page: Page) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 
-test("home, local search, filters, and empty state", async ({ page }) => {
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Some places stay with you." }),
-  ).toBeVisible();
-  await page.getByLabel("Guests", { exact: true }).selectOption("6");
-  await page.getByRole("button", { name: "Find my escape" }).click();
-  await expect(page).toHaveURL(/guests=6/);
+test("only Bumbly appears across customer discovery pages", async ({
+  page,
+}) => {
+  for (const path of ["/", "/properties", "/destinations/deep-creek-lake"]) {
+    await page.goto(path);
+    const properties = page.locator(".property-card");
+    await expect(properties).toHaveCount(1);
+    await expect(
+      properties.getByRole("heading", { name: "Bumbly" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("The Woodland Retreat", { exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByText("6 guests", { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByText("The Deep Creek Cabin", { exact: false }),
+    ).toHaveCount(0);
+  }
+  await page.goto("/properties");
   await expect(page.getByRole("status")).toContainText("1 stay");
-  await page.getByLabel("Hot tub", { exact: true }).check();
-  await expect(
-    page.getByRole("heading", { name: "A different kind of escape?" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Show all stays" }).click();
-  await expect(page.getByRole("status")).toContainText("2 stays");
 });
 test("property details, accessible gallery, and honest booking CTA", async ({
   page,
 }) => {
-  await page.goto("/properties/deep-creek-cabin");
+  await page.goto("/properties/bumbly");
   await expect(
-    page.getByRole("heading", { name: "The Deep Creek Cabin", exact: true }),
+    page.getByRole("heading", { name: "Bumbly", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Review checkout preview" }),
-  ).toBeEnabled();
+    page.getByRole("button", { name: "Review estimate" }),
+  ).toBeDisabled();
   const photo = page.getByRole("button", { name: /Open photo 1/ });
   await photo.click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -46,10 +51,13 @@ test("property details, accessible gallery, and honest booking CTA", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(photo).toBeFocused();
+  await expect(
+    page.getByText("2008 Bumble Bee Rd, Accident, Maryland"),
+  ).toBeVisible();
 });
 test("guest routes, metadata, and unknown property", async ({ page }) => {
   for (const route of [
-    "/properties/woodland-retreat-demo",
+    "/properties/bumbly",
     "/destinations",
     "/destinations/deep-creek-lake",
     "/about",
@@ -147,14 +155,11 @@ test("dates remain preferences and photographs render", async ({
   await expect(page.getByRole("status")).toContainText(
     "Availability is not checked",
   );
-  await page
-    .getByRole("heading", { name: "The Deep Creek Cabin" })
-    .getByRole("link")
-    .click();
+  await page.getByRole("heading", { name: "Bumbly" }).getByRole("link").click();
   await expect(page).toHaveURL(/checkOut=2027-05-17/);
   await expect(page).toHaveURL(/utm_source=smoke/);
   await expect(
-    page.getByRole("button", { name: "Review checkout preview" }),
+    page.getByRole("button", { name: "Review estimate" }),
   ).toBeEnabled();
   await settlePhotos(page);
   await page.screenshot({
@@ -194,7 +199,7 @@ test("experience-first discovery stays honest and accessible", async ({
       page.getByRole("heading", { name: "Verified stays are on the horizon." }),
     ).toBeVisible();
     await expect(
-      page.getByText("Our current properties are previews.", { exact: false }),
+      page.getByText("Bumbly has no verified match", { exact: false }),
     ).toBeVisible();
     await expect(
       page.locator(".experience-matches .property-card"),
@@ -211,9 +216,7 @@ test("experience-first discovery stays honest and accessible", async ({
     path: `test-results/experience-${isMobile ? "mobile" : "desktop"}.png`,
     fullPage: true,
   });
-  await page
-    .getByRole("link", { name: "Browse all property previews" })
-    .click();
+  await page.getByRole("link", { name: "Explore Bumbly" }).click();
   await expect(page).toHaveURL("/properties");
   const response = await page.goto("/experiences/missing");
   expect(response?.status()).toBe(404);
@@ -222,15 +225,15 @@ test("experience-first discovery stays honest and accessible", async ({
 test("property booking remains reachable from the editorial introduction", async ({
   page,
 }) => {
-  await page.goto("/properties/deep-creek-cabin");
+  await page.goto("/properties/bumbly");
   await page.getByRole("link", { name: "Plan your stay" }).click();
   await expect(page).toHaveURL(/#booking$/);
   await expect(
-    page.getByRole("button", { name: "Review checkout preview" }),
+    page.getByRole("button", { name: "Review estimate" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Review checkout preview" }),
-  ).toBeEnabled();
+    page.getByRole("button", { name: "Review estimate" }),
+  ).toBeDisabled();
   await page
     .getByRole("navigation", { name: "Property sections" })
     .getByRole("link", { name: "The essentials" })

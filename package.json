@@ -22,6 +22,7 @@
     "clsx": "latest",
     "lucide-react": "latest",
     "next": "latest",
+    "postgres": "^4.2.0",
     "react": "latest",
     "react-dom": "latest",
     "tailwind-merge": "latest"

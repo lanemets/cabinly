@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | Cabinly",
   },
   description:
-    "Extraordinary stays. Unforgettable experiences. Discover Cabinly’s perspective on design-led retreats, beginning with property previews in Deep Creek Lake.",
+    "Extraordinary stays. Unforgettable experiences. Meet Bumbly, Cabinly’s vacation rental in Accident, Maryland.",
 };
 export default function RootLayout({
   children,

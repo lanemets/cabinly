@@ -1,3 +1,4 @@
+import { contactEmail } from "@/data/content";
 import { MobileNav } from "@/components/mobile-nav";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -63,7 +64,7 @@ export function Footer() {
           <Link href="/contact">
             Contact Cabinly <ArrowUpRight size={14} />
           </Link>
-          <span className="muted">Social channels coming soon</span>
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         </div>
       </div>
       <div className="shell footer-bottom">

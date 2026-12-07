@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/layout";
 import { metadata as seo } from "@/lib/seo";
 export const metadata = seo(
   "Find your stay",
-  "Browse Cabinly cabin previews by destination, group size, and sample amenities. No live availability is shown.",
+  "Explore Bumbly, Cabinly’s vacation rental in Accident, Maryland.",
   "/properties",
 );
 export default async function Page({
@@ -26,8 +26,7 @@ export default async function Page({
       <p className="eyebrow">THE COLLECTION</p>
       <h1>Find your place.</h1>
       <p className="page-intro">
-        Explore our first stays. All listings are previews with sample
-        specifications and illustrative photography.
+        Explore Bumbly and request your preferred dates.
       </p>
       <Catalog
         initialDestination={value("destination")}

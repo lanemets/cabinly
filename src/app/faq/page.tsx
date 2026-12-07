@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/layout";
 import { metadata as seo } from "@/lib/seo";
 export const metadata = seo(
   "Frequently asked questions",
-  "Learn how Cabinly booking, availability, arrival details, and contact channels will work.",
+  "Learn how to request dates for Bumbly and how Cabinly handles availability, payment, and confirmation.",
   "/faq",
 );
 export default function Page() {

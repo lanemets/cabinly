@@ -1,6 +1,6 @@
 # PMS integration
 
-The current [private booking preview](BOOKING_PREVIEW.md) uses Cabinly’s own configured calendar and server-side quote service. The provider adapters below are retained for future use. The preview runs without a PMS, external calendar synchronization, or live booking.
+Bumbly defaults to the [manual booking request workflow](BOOKING_PREVIEW.md) and has an opt-in [Postgres and Square invoice flow](BOOKING_DATABASE.md). The provider adapters below are retained for future use. Any future PMS activation is a separate implementation and review.
 
 Official documentation reviewed November 1, 2026:
 

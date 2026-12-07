@@ -106,11 +106,7 @@ export default async function Page({
       </div>
       <section className="section">
         <p className="eyebrow">STAY A LITTLE LONGER</p>
-        <h2>Our Deep Creek Lake previews.</h2>
-        <p>
-          Sample listings only. Confirmed property information and booking are
-          coming later.
-        </p>
+        <h2>Stay near Deep Creek Lake.</h2>
         <div className="property-grid">
           {getProperties()
             .filter((p) => p.destinationId === d.id)
