@@ -20,13 +20,13 @@ select to_regclass('cabinly.stays') as stays,
 
 ## Enable record-only booking on Vercel
 
-Deploy the updated checkout with `CABINLY_BOOKING_MODE=record`. The linked project's `POSTGRES_URL` is used unless an explicit `CABINLY_DATABASE_URL` is set. The form appears whenever record mode and the database connection are configured. Guests enter their email and an invitation code of at least six characters. If `CABINLY_BOOKING_INVITE` is set, it must match. Cabinly saves a hold in `cabinly.stays` and one parked job in `cabinly.invoice_jobs` in the same transaction. No Square credentials, worker secret, or scheduler are needed. The invoice ID stays empty. The job uses the existing sandbox classification and a `run_after` value of `infinity` so a Square worker will never claim it. The schema already in production supports this.
+No booking mode setting is required. The linked project's `POSTGRES_URL` is used unless an explicit `CABINLY_DATABASE_URL` is set. When a server-side database connection is available, the form appears automatically. Guests enter their email and an invitation code of at least six characters. If `CABINLY_BOOKING_INVITE` is set, it must match. Cabinly saves a hold in `cabinly.stays` and one parked job in `cabinly.invoice_jobs` in the same transaction. No Square credentials, worker secret, or scheduler are needed. The invoice ID stays empty. The job uses the existing sandbox classification and a `run_after` value of `infinity` so a Square worker will never claim it.
 
 Use test dates outside real availability needs. A recorded hold blocks dates until an authorized operator releases or confirms it. Record-only mode has no scheduled expiry processing. Checkout never opens a mail app to submit a booking.
 
 ## Enable a sandbox rehearsal
 
-Leave `CABINLY_BOOKING_MODE` empty to disable online requests. To test recording a stay and invoice job, use `sandbox`, a database URL, and an invitation of at least 24 characters in `CABINLY_BOOKING_INVITE`. To process jobs with Square Sandbox, also set `SQUARE_SANDBOX_ACCESS_TOKEN`, `SQUARE_SANDBOX_LOCATION_ID`, and a separate secret of at least 24 characters in `CABINLY_WORKER_SECRET`. The worker secret stays server-side. Use synthetic `@example.com` addresses in sandbox. Square Sandbox does not verify actual email delivery. See the [Square API walkthrough](https://developer.squareup.com/docs/invoices-api/walkthrough) and [sandbox limitations](https://developer.squareup.com/docs/devtools/sandbox/overview).
+To enable invoice creation in an isolated test deployment, set `CABINLY_SQUARE_INVOICE_ENV=sandbox`, `SQUARE_SANDBOX_ACCESS_TOKEN`, and `SQUARE_SANDBOX_LOCATION_ID`. Set `CABINLY_BOOKING_INVITE` and `CABINLY_WORKER_SECRET` to separate values of at least 24 characters. Use a synthetic `@example.com` guest address. Use synthetic test data in Square Sandbox. Square's sandbox dashboard does not send emails or generate customer receipts. See the [Square Sandbox overview](https://developer.squareup.com/docs/devtools/sandbox/overview) and [invoice publishing guide](https://developer.squareup.com/docs/invoices-api/walkthrough).
 
 Submit a date range and a test email. Cabinly creates a 24-hour hold and writes the invoice job. With Square configured, the request attempts one job after responding. Otherwise, it leaves the job queued. Also schedule **authenticated POST requests** to `/api/internal/booking-invoices` with `Authorization: Bearer <CABINLY_WORKER_SECRET>` to recover unfinished work and expire holds. Each invocation handles one eligible job. A scheduler is required before enabling live mode, even if the initial request normally issues the invoice. Pass the worker secret in the authorization header. The scheduler has not been configured on Vercel.
 
@@ -34,12 +34,20 @@ The worker persists customer, order, and invoice IDs before advancing to the nex
 
 ## Local validation
 
-Run `npm run lint`, `npm run build`, `npm run typecheck`, `npm test`, and `npm run test:e2e -- --workers=2`. The two PostgreSQL integration tests require `CABINLY_TEST_DATABASE_URL` pointing to a fresh loopback database named `cabinly_test`. They apply the migration themselves. The first test submits concurrent requests for an overlapping range and checks that one hold and one outbox job commit. The second simulates a lost Square publish response and checks that there is one publish, then verifies cancellation precedes date release. Both passed on disposable Postgres. Separate desktop and mobile browser smoke checks exercised the enabled invitation flow with mocked Square.
+Run `npm run lint`, `npm run build`, `npm run typecheck`, `npm test`, and `npm run test:e2e -- --workers=2`. To include PostgreSQL coverage, point `CABINLY_TEST_DATABASE_URL` to a fresh loopback database named `cabinly_test` or `cabinly_test_<suffix>`. The suite applies both migrations and checks booking conflicts, outbox processing, and reservation deletion.
+
+## Reservation admin
+
+Apply the [reservation deletion migration](../supabase/migrations/20261207010000_reservation_deletion.sql) to the booking database before deleting reservations. Visit `/admin` and sign in as `admin`. For hosted deployments, set `CABINLY_ADMIN_PASSWORD` to a random password of at least 24 characters. Loopback development accepts `admin/admin` when the password is unset.
+
+Select **Delete** and then **Confirm deletion** next to a reservation. Cabinly deletes the stay and invoice job together and saves an event in `cabinly.invoice_void_jobs`. The calendar reads the updated availability immediately. A reservation with an active invoice worker lease can be retried after the lease clears.
+
+The void worker runs after the deletion response and records a simulated outcome for reservations with an invoice. An authenticated `POST /api/internal/invoice-voids` with `Authorization: Bearer <CABINLY_WORKER_SECRET>` retries any pending events. Handle existing Square invoices separately while the adapter is a no-op.
 
 ## Owner reconciliation
 
 Square publishes the invoice for email delivery. The reservation stays held until the owner verifies payment and confirms it. The worker checks expired holds, cancels unpaid invoices before freeing dates, and flags ambiguous payment states or five failed attempts with `needs_review`. The deadline is 24 hours from submission in the current code. Deadline expiry alone does not free inventory. Owners must check Square before resolving such jobs. A pending or partially paid invoice keeps its dates blocked.
 
-There is no hosted owner dashboard for this stage. The existing browser-local calendar remains a demo. Record real owner blocks in the database and use an authenticated operational process for manual confirmation and cancellations. Protect customer records and never expose invoice URLs or guest data through the public availability interface.
+The reservation admin lists and removes reservations. Use a separate operational process for manual confirmation and owner blocks. Protect customer records and never expose invoice URLs or guest data through the public availability interface.
 
 Keep live mode disabled until the application can reach the production schema and the scheduler, Square activation, approved policies and taxes, and owner review process are ready. Live mode uses distinct `SQUARE_LIVE_ACCESS_TOKEN` and `SQUARE_LIVE_LOCATION_ID` settings. Applying the schema did not change Vercel environment settings or activate Square. The checkout shows estimates with online requests unavailable when booking configuration is absent. Deployment and live invoice processing are separate rollout steps.

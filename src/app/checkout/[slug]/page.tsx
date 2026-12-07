@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { bookingRequestConfig, invoiceConfig } from "@/lib/booking/config";
+import { bookingRequestConfig } from "@/lib/booking/config";
 import { bookingCalendar } from "@/lib/booking/database";
 import { configuredCalendar } from "@/lib/preview/availability";
 import type { Metadata } from "next";
@@ -28,7 +28,7 @@ export default async function CheckoutPage({
   const dates = readDates(query);
   const inviteError = query.bookingError === "invite";
   const settings = bookingRequestConfig();
-  const invoicingEnabled = Boolean(invoiceConfig());
+  const invoicingEnabled = Boolean(settings?.invoicing);
   const quote = await quoteStay(
     property.id,
     config,
@@ -178,7 +178,11 @@ export default async function CheckoutPage({
                     required
                   />
                   {inviteError && (
-                    <span className="field-error" id="invite-error" role="alert">
+                    <span
+                      className="field-error"
+                      id="invite-error"
+                      role="alert"
+                    >
                       That invitation code wasn’t recognized. Check the code and
                       try again.
                     </span>

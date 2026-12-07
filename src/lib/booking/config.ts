@@ -1,29 +1,40 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { bookingDatabaseUrl, bookingMode } from "./database";
+import { bookingDatabaseUrl, type BookingMode } from "./database";
 
-export function matchesSecret(value: string, expected: string | undefined) {
-  if (!expected || expected.length < 24 || value.length > 512) return false;
+export function matchesSecret(
+  value: string,
+  expected: string | undefined,
+  minimumLength = 24,
+) {
+  if (!expected || expected.length < minimumLength || value.length > 512)
+    return false;
   const digest = (input: string) => createHash("sha256").update(input).digest();
   return timingSafeEqual(digest(value), digest(expected));
 }
 
 export function bookingRequestConfig() {
-  const mode = bookingMode();
-  if (mode && bookingDatabaseUrl()) {
-    return { mode };
+  if (bookingDatabaseUrl()) {
+    const invoicing = invoiceConfig();
+    return { mode: invoicing?.mode ?? ("record" as const), invoicing };
   }
 }
 
-export function invoiceConfig() {
-  const settings = bookingRequestConfig();
-  if (!settings || settings.mode === "record") return;
-  const { mode } = settings;
+export function invoiceConfig():
+  | {
+      mode: Exclude<BookingMode, "record">;
+      accessToken: string;
+      locationId: string;
+    }
+  | undefined {
+  const mode = process.env.CABINLY_SQUARE_INVOICE_ENV;
+  if (!bookingDatabaseUrl() || (mode !== "sandbox" && mode !== "live")) return;
   const prefix = mode === "sandbox" ? "SQUARE_SANDBOX" : "SQUARE_LIVE";
   const accessToken = process.env[`${prefix}_ACCESS_TOKEN`];
   const locationId = process.env[`${prefix}_LOCATION_ID`];
   if (
     !accessToken ||
     !locationId ||
+    (process.env.CABINLY_BOOKING_INVITE?.length ?? 0) < 24 ||
     (process.env.CABINLY_WORKER_SECRET?.length ?? 0) < 24
   ) {
     return;

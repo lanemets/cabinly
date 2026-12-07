@@ -2,7 +2,7 @@
 
 Updated December 6, 2026.
 
-- **Guest flow:** Bumbly is the only listing. The public site offers date selection and a server-priced estimate. Set `CABINLY_BOOKING_MODE=record` and connect the database to show the request form. Guests enter an email and an invitation code of at least six characters. A configured `CABINLY_BOOKING_INVITE` must match.
+- **Guest flow:** Bumbly is the only listing. The public site offers date selection and a server-priced estimate. A server-side database connection automatically enables requests. Guests enter an email and an invitation code of at least six characters. A configured `CABINLY_BOOKING_INVITE` must match.
 - **Automation:** Record mode stores a date hold and parked invoice job in one Postgres transaction. It does not call Square. The owner still reviews and confirms reservations separately.
 - **Production:** The `cabinly-db` migration is applied. Both tables, the no-overlap constraint, and row-level security were verified. Booking code was pushed to `master`. Check Vercel Deployments to confirm production build status. Live invoicing remains disabled.
 
@@ -11,8 +11,9 @@ Updated December 6, 2026.
 - Bumbly is the sole customer-facing listing. The owner provided its address, 2008 Bumble Bee Rd, Accident, Maryland, and support email, lanemets.vv@gmail.com. Sample capacity, rooms, amenities, and policies were removed. Remaining stock photography is labeled illustrative.
 - `/properties/bumbly` is canonical. The old `deep-creek-cabin` listing, checkout, and quote paths redirect with their date queries. Removed demonstration paths return 404.
 - `/checkout/bumbly` validates dates on the server and shows the itemized estimate. `/api/preview/quote/bumbly` exposes the same anonymous, read-only quote calculation. Two nights total $604.20 USD under the proposed rates and tax treatment.
-- **Request these dates** submits to Cabinly, which saves the stay and invoice job together. With `CABINLY_BOOKING_MODE=record`, the job is parked and Cabinly never calls Square. See the [record-only setup](BOOKING_DATABASE.md#enable-record-only-booking-on-vercel).
+- **Request these dates** submits to Cabinly, which saves the stay and invoice job together. The job is parked and Cabinly never calls Square in the default flow. See the [booking database guide](BOOKING_DATABASE.md#enable-record-only-booking-on-vercel).
 - `/about`, `/contact`, `/faq`, `/terms`, and `/privacy` are public. Booking policies are labeled as drafts for owner review. The site retains noindex directives and omits a public sitemap. Those controls and an unlisted URL do not protect private information.
+- `/admin` lists and deletes reservations after password sign-in. Deletion releases the dates and records a void outbox event. The worker simulates the Square action. Apply the new migration and configure the hosted admin password before deploying. See the [reservation admin setup](BOOKING_DATABASE.md#reservation-admin).
 - `/owner/calendar` remains restricted to opted-in loopback development. Existing browser-local edits are preserved and do not affect guest quotes. Operational holds, guest correspondence, payment references, and confirmation belong in separate private records.
 
 ## Booking workflow
@@ -29,7 +30,7 @@ Guest selects dates, receives an estimate, and submits an invitation-backed requ
 
 - The owner connected the Supabase resource `cabinly-db` to Vercel. CLI inspection verified the `bumbly/cabinly` project and found protected `POSTGRES_URL` and `POSTGRES_URL_NON_POOLING` variables scoped to Preview and Production. The local checkout is linked to that project. On December 6, 2026, the booking migration ran over a direct authorized connection to production `cabinly-db`. Preflight confirmed the schema was absent. Verification confirmed both tables, row-level security on both, and the no-overlap constraint on `cabinly.stays`. The connection credential was used in memory for the migration only.
 - The opt-in mode wires quote and calendar reads to the database, with a server-authoritative submission that atomically holds dates and queues one invoice job. The worker persists Square checkpoints and retries with stable keys. Expiry releases dates only after a safe Square outcome. Square calls were mocked for automated tests. The disposable PostgreSQL run passed all 29 tests, including concurrent holds and recovery after a lost Square publish response. The opt-in request form also passed desktop and mobile smoke checks against disposable Postgres and mocked Square.
-- Before accepting guest requests, verify the deployment has `CABINLY_BOOKING_MODE=record` and the production database connection. Keep Preview and Development settings isolated. Set up the private owner confirmation process before taking payments. When record mode is configured, the form is visible and there is no email-compose fallback.
+- Before accepting guest requests, verify the deployment has the production database connection. Keep Preview and Development settings isolated. Set up the private owner confirmation process before taking payments. When the database is configured, the form is visible and there is no email-compose fallback.
 
 ## Owner checklist
 

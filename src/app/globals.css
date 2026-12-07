@@ -2593,3 +2593,33 @@ h2 em {
 .booking-request-form {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.admin-login {
+  max-width: 32rem;
+}
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.admin-table-wrap {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.admin-table th,
+.admin-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.admin-delete {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}

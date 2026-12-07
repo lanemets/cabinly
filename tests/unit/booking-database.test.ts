@@ -17,6 +17,8 @@ import {
   type BookingQuote,
 } from "@/lib/booking/database";
 import { processInvoiceJob } from "@/lib/booking/invoice-worker";
+import { processInvoiceVoidJobs } from "@/lib/booking/invoice-void-worker";
+import { deleteReservation } from "@/lib/booking/reservations";
 
 const url = process.env.CABINLY_TEST_DATABASE_URL;
 const quote: BookingQuote = {
@@ -68,6 +70,12 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     await bookingDatabase().unsafe(
       await readFile("supabase/migrations/20261207000000_booking.sql", "utf8"),
     );
+    await bookingDatabase().unsafe(
+      await readFile(
+        "supabase/migrations/20261207010000_reservation_deletion.sql",
+        "utf8",
+      ),
+    );
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -103,8 +111,8 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
 
   it("records the stay and parks the outbox even if Square credentials exist", async () => {
     const invite = "local-test-booking-invitation";
-    vi.stubEnv("CABINLY_BOOKING_MODE", "record");
     vi.stubEnv("CABINLY_BOOKING_INVITE", invite);
+    vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "");
     vi.stubEnv("SQUARE_SANDBOX_ACCESS_TOKEN", "test-token");
     vi.stubEnv("SQUARE_SANDBOX_LOCATION_ID", "test-location");
     vi.stubEnv("CABINLY_WORKER_SECRET", "local-test-worker-secret-key");
@@ -144,6 +152,30 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     });
     await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
     expect(network).not.toHaveBeenCalled();
+  });
+
+  it("deletes a stay once, releases its nights, and simulates voiding its invoice", async () => {
+    const stay = request("deletion");
+    const sql = bookingDatabase();
+    await holdStay(stay);
+    await sql`update cabinly.invoice_jobs set invoice_id = 'test-void' where stay_id = ${stay.id}`;
+    const results = await Promise.all([
+      deleteReservation(stay.id),
+      deleteReservation(stay.id),
+    ]);
+    expect(results.sort()).toEqual(["deleted", "missing"]);
+    expect(await databaseCalendar.blockedRanges(stay.propertyId)).toEqual([]);
+    await expect(holdStay(stay)).resolves.toBe(false);
+    await expect(holdStay({ ...stay, id: randomUUID() })).resolves.toBe(true);
+    await expect(processInvoiceVoidJobs()).resolves.toBe(1);
+    await expect(processInvoiceVoidJobs()).resolves.toBe(0);
+    const [job] = await sql`
+      select invoice_id, outcome from cabinly.invoice_void_jobs where stay_id = ${stay.id}
+    `;
+    expect(job).toEqual({ invoice_id: "test-void", outcome: "simulated" });
+    expect(
+      await sql`select stay_id from cabinly.invoice_jobs where stay_id = ${stay.id}`,
+    ).toEqual([]);
   });
 
   it("reconciles a lost publish response and cancels before releasing at expiry", async () => {

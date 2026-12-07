@@ -10,13 +10,6 @@ export type BookingQuote = Exclude<
 
 export type BookingMode = "record" | "sandbox" | "live";
 
-export function bookingMode(): BookingMode | undefined {
-  const mode = process.env.CABINLY_BOOKING_MODE;
-  return mode === "record" || mode === "sandbox" || mode === "live"
-    ? mode
-    : undefined;
-}
-
 let client: ReturnType<typeof postgres> | undefined;
 
 export function bookingDatabaseUrl() {
@@ -48,7 +41,7 @@ export const databaseCalendar: AvailabilitySource = {
 export function bookingCalendar(
   configured: AvailabilitySource,
 ): AvailabilitySource {
-  if (!bookingMode() || !bookingDatabaseUrl()) return configured;
+  if (!bookingDatabaseUrl()) return configured;
   return {
     async blockedRanges(propertyId) {
       const [configuredBlocks, databaseBlocks] = await Promise.all([

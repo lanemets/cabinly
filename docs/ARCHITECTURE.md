@@ -1,6 +1,6 @@
 # Architecture
 
-Cabinly uses Next.js App Router, React Server Components, strict TypeScript, Tailwind CSS, Lucide, and shadcn-compatible Button / Radix Dialog primitives. Online submissions require `CABINLY_BOOKING_MODE` and a database connection. Record mode displays the request form without requiring an invitation secret. A submitted invitation must be at least six characters, and must match `CABINLY_BOOKING_INVITE` when configured. Record mode saves private Postgres data and parks invoice jobs without calling Square.
+Cabinly uses Next.js App Router, React Server Components, strict TypeScript, Tailwind CSS, Lucide, and shadcn-compatible Button / Radix Dialog primitives. A server-side database connection automatically enables booking requests. The form does not require an invitation secret. A submitted invitation must be at least six characters, and must match `CABINLY_BOOKING_INVITE` when configured. The default flow saves private Postgres data and parks invoice jobs without calling Square.
 
 ## Content and routes
 
