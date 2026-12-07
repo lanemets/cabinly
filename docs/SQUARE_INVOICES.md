@@ -1,6 +1,6 @@
 # Square Invoices owner guide
 
-The owner reports creating a Square account. Verify activation and payout setup in Square before accepting payments. The manual Dashboard flow below works with the current email-request site. The opt-in [database and invoice outbox](BOOKING_DATABASE.md) uses server-side Square API credentials and can publish invoices for email delivery. It has been tested locally with a mocked Square API.
+The owner reports creating a Square account. Verify activation and payout setup in Square before accepting payments. The manual Dashboard flow below works with the booking requests saved by Cabinly. The opt-in [database and invoice outbox](BOOKING_DATABASE.md) uses server-side Square API credentials and can publish invoices for email delivery. It has been tested locally with a mocked Square API.
 
 ## Set up once
 
@@ -14,4 +14,6 @@ The owner reports creating a Square account. Verify activation and payout setup 
 3. Send the invoice privately. Explain that Cabinly will email a booking confirmation after verifying payment. Check the paid status, amount and guest in Square Dashboard, record the reservation and send the separate confirmation. Keep the guest record and invoice link private.
 4. If an offer expires or is withdrawn, check for pending or completed payments and cancel any unpaid invoice before releasing the dates. Follow the approved policies for owner cancellations, duplicate payments, payment errors, refunds and disputes. Keep payment and refund references and reconcile payouts against invoices and taxes.
 
-Cabinly defaults to email requests. To rehearse automatic invoicing, follow the Sandbox setup in the database guide. Keep live mode off until the hosted schema, retry scheduler, owner confirmation process, and payment setup are ready.
+Cabinly saves booking requests and parks invoice jobs by default. Deleting a reservation in `/admin` releases the dates immediately and records a simulated void. Resolve any existing invoice separately in Square before releasing dates in Cabinly. See the [reservation admin setup](BOOKING_DATABASE.md#reservation-admin).
+
+To rehearse automatic invoicing, follow the Sandbox setup in the database guide. Keep live mode off until the hosted schema, retry scheduler, owner confirmation process, and payment setup are ready.

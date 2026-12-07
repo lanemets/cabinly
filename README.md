@@ -17,7 +17,7 @@ npm run dev
 
 Open http://127.0.0.1:3000/properties/bumbly#booking. To open the local owner calendar, set `CABINLY_LOCAL_OWNER=1` in `.env.local`, restart the dev server, and visit http://127.0.0.1:3000/owner/calendar.
 
-See the [booking guide](docs/BOOKING_PREVIEW.md), [Square owner setup](docs/SQUARE_INVOICES.md), and [implementation state](docs/IMPLEMENTATION_STATE.md). See [database-backed booking](docs/BOOKING_DATABASE.md) for the opt-in reservation and invoice outbox. Set `NEXT_PUBLIC_SITE_URL` to the production HTTPS origin for canonical links.
+See the [booking guide](docs/BOOKING_PREVIEW.md), [Square owner setup](docs/SQUARE_INVOICES.md), and [implementation state](docs/IMPLEMENTATION_STATE.md). See the [booking database guide](docs/BOOKING_DATABASE.md) for setup and [reservation administration](docs/BOOKING_DATABASE.md#reservation-admin) for deleting stays. Set `NEXT_PUBLIC_SITE_URL` to the production HTTPS origin for canonical links.
 
 ```sh
 npm run build
