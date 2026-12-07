@@ -3,15 +3,15 @@
 Updated December 7, 2026.
 
 - **Guest flow:** Bumbly is the only listing. The public site offers date selection and a server-priced estimate. A server-side database connection automatically enables requests. Guests enter an email and an invitation code of at least six characters. A configured `CABINLY_BOOKING_INVITE` must match.
-- **Automation:** Record mode stores a date hold and parked invoice job in one Postgres transaction. It does not call Square. The owner still reviews and confirms reservations separately.
-- **Production:** The initial booking migration is applied to `cabinly-db`. Both tables, the no-overlap constraint, and row-level security were verified. Reservation admin shipped to `master` in `f9ff9d1`. The production deployment, admin password configuration, and application of the deletion migration have yet to be verified.
+- **Automation:** With automatic invoicing disabled, Cabinly stores a date hold and parked invoice job in one Postgres transaction. The server-side `CABINLY_INVOICING_ENABLED` flag controls whether Square invoicing runs. The owner still reviews and confirms reservations separately.
+- **Production:** Both booking migrations are applied to `cabinly-db`. The deletion outbox table, its row-level security, and the booking replay trigger were verified. The hosted admin password is configured. Automatic invoicing is disabled in Production.
 
 ## Implemented
 
 - Bumbly is the sole customer-facing listing. The owner provided its address, 2008 Bumble Bee Rd, Accident, Maryland, and support email, lanemets.vv@gmail.com. Sample capacity, rooms, amenities, and policies were removed. Remaining stock photography is labeled illustrative.
 - `/properties/bumbly` is canonical. The old `deep-creek-cabin` listing, checkout, and quote paths redirect with their date queries. Removed demonstration paths return 404.
 - `/checkout/bumbly` validates dates on the server and shows the itemized estimate. `/api/preview/quote/bumbly` exposes the same anonymous, read-only quote calculation. Two nights total $604.20 USD under the proposed rates and tax treatment.
-- **Request these dates** submits to Cabinly, which saves the stay and invoice job together. The job is parked and Cabinly never calls Square in the default flow. See the [booking database guide](BOOKING_DATABASE.md#enable-record-only-booking-on-vercel).
+- **Request these dates** submits to Cabinly, which saves the stay and invoice job together. The job is parked and Cabinly never calls Square in the default flow. See the [booking database guide](BOOKING_DATABASE.md#automatic-invoicing-on-vercel).
 - `/about`, `/contact`, `/faq`, `/terms`, and `/privacy` are public. Booking policies are labeled as drafts for owner review. The site retains noindex directives and omits a public sitemap. Those controls and an unlisted URL do not protect private information.
 - `/admin` lists reservations after password sign-in and lets the owner confirm a held stay or delete an unconfirmed reservation. The owner checks payment in Square separately. Deletion releases the dates and records a void outbox event. The worker simulates the Square action. Apply the deletion migration and configure the hosted admin password before using deletion in production. See the [reservation admin setup](BOOKING_DATABASE.md#reservation-admin).
 - `/owner/calendar` remains restricted to opted-in loopback development. Existing browser-local edits are preserved and do not affect guest quotes. Operational holds, guest correspondence, payment references, and confirmation belong in separate private records.

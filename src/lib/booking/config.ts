@@ -30,6 +30,8 @@ export function invoiceConfig():
       locationId: string;
     }
   | undefined {
+  if (process.env.CABINLY_INVOICING_ENABLED !== "true") return;
+
   const mode = process.env.CABINLY_SQUARE_INVOICE_ENV;
   if (!bookingDatabaseUrl() || (mode !== "sandbox" && mode !== "live")) return;
   const prefix = mode === "sandbox" ? "SQUARE_SANDBOX" : "SQUARE_LIVE";

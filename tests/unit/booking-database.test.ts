@@ -17,6 +17,7 @@ import {
   type BookingQuote,
 } from "@/lib/booking/database";
 import { processInvoiceJob } from "@/lib/booking/invoice-worker";
+import { bookingRequestConfig } from "@/lib/booking/config";
 import { processInvoiceVoidJobs } from "@/lib/booking/invoice-void-worker";
 import {
   confirmReservation,
@@ -112,13 +113,16 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     ).resolves.toBe(true);
   });
 
-  it("records the stay and parks the outbox even if Square credentials exist", async () => {
+  it("parks invoice jobs unless automatic invoicing is enabled", async () => {
     const invite = "local-test-booking-invitation";
     vi.stubEnv("CABINLY_BOOKING_INVITE", invite);
-    vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "");
+    vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "sandbox");
+    vi.stubEnv("CABINLY_INVOICING_ENABLED", undefined);
     vi.stubEnv("SQUARE_SANDBOX_ACCESS_TOKEN", "test-token");
     vi.stubEnv("SQUARE_SANDBOX_LOCATION_ID", "test-location");
     vi.stubEnv("CABINLY_WORKER_SECRET", "local-test-worker-secret-key");
+    expect(bookingRequestConfig()?.mode).toBe("record");
+    vi.stubEnv("CABINLY_INVOICING_ENABLED", "false");
     const network = vi.fn();
     vi.stubGlobal("fetch", network);
     const id = randomUUID();
@@ -152,6 +156,14 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
       provider_environment: "sandbox",
       attempts: 0,
       parked: true,
+    });
+    await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
+    expect(network).not.toHaveBeenCalled();
+    vi.stubEnv("CABINLY_INVOICING_ENABLED", "true");
+    expect(bookingRequestConfig()?.invoicing).toEqual({
+      mode: "sandbox",
+      accessToken: "test-token",
+      locationId: "test-location",
     });
     await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
     expect(network).not.toHaveBeenCalled();
