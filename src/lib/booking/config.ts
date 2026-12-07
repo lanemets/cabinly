@@ -37,11 +37,11 @@ export function invoiceConfig():
   const prefix = mode === "sandbox" ? "SQUARE_SANDBOX" : "SQUARE_LIVE";
   const accessToken = process.env[`${prefix}_ACCESS_TOKEN`];
   const locationId = process.env[`${prefix}_LOCATION_ID`];
+  if (!accessToken || !locationId) return;
   if (
-    !accessToken ||
-    !locationId ||
-    (process.env.CABINLY_BOOKING_INVITE?.length ?? 0) < 24 ||
-    (process.env.CABINLY_WORKER_SECRET?.length ?? 0) < 24
+    mode === "live" &&
+    ((process.env.CABINLY_BOOKING_INVITE?.length ?? 0) < 24 ||
+      (process.env.CABINLY_WORKER_SECRET?.length ?? 0) < 24)
   ) {
     return;
   }

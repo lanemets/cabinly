@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   const invite = value("invite");
   const expectedInvite = process.env.CABINLY_BOOKING_INVITE;
   const validInvite = expectedInvite
-    ? matchesSecret(invite, expectedInvite, settings.mode === "record" ? 6 : 24)
-    : settings.mode === "record" && invite.length >= 6 && invite.length <= 512;
+    ? matchesSecret(invite, expectedInvite, settings.mode === "live" ? 24 : 6)
+    : settings.mode !== "live" && invite.length >= 6 && invite.length <= 512;
   if (!validInvite) {
     const checkout = new URL(`/checkout/${property.slug}`, request.url);
     checkout.searchParams.set("checkIn", value("checkIn"));
