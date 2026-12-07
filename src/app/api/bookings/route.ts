@@ -16,38 +16,44 @@ export async function POST(request: Request) {
   const preview = getPreviewProperty(value("slug"));
   if (!preview) return new Response("Property not found.", { status: 404 });
   const { property, config } = preview;
+  const dates = { checkIn: value("checkIn"), checkOut: value("checkOut") };
+
+  function checkoutError(
+    error: "invite" | "email" | "sandbox-email" | "request",
+  ) {
+    const checkout = new URL(`/checkout/${property.slug}`, request.url);
+    checkout.search = new URLSearchParams({
+      ...dates,
+      bookingError: error,
+    }).toString();
+    return Response.redirect(checkout, 303);
+  }
 
   const invite = value("invite");
   const expectedInvite = process.env.CABINLY_BOOKING_INVITE;
   const validInvite = expectedInvite
     ? matchesSecret(invite, expectedInvite, settings.mode === "live" ? 24 : 6)
     : settings.mode !== "live" && invite.length >= 6 && invite.length <= 512;
-  if (!validInvite) {
-    const checkout = new URL(`/checkout/${property.slug}`, request.url);
-    checkout.searchParams.set("checkIn", value("checkIn"));
-    checkout.searchParams.set("checkOut", value("checkOut"));
-    checkout.searchParams.set("bookingError", "invite");
-    return Response.redirect(checkout, 303);
-  }
+  if (!validInvite) return checkoutError("invite");
 
   const id = value("requestId").toLowerCase();
-  const email = value("email");
   if (
     !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(
       id,
-    ) ||
-    email.length > 254 ||
-    (settings.mode === "sandbox" &&
-      !email.toLowerCase().endsWith("@example.com")) ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    )
   ) {
-    return new Response(
-      "Enter a valid email address and reload the estimate if needed.",
-      { status: 400 },
-    );
+    return checkoutError("request");
   }
-
-  const dates = { checkIn: value("checkIn"), checkOut: value("checkOut") };
+  const email = value("email");
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return checkoutError("email");
+  }
+  if (
+    settings.mode === "sandbox" &&
+    !email.toLowerCase().endsWith("@example.com")
+  ) {
+    return checkoutError("sandbox-email");
+  }
 
   try {
     // The database exclusion constraint handles live conflicts atomically.

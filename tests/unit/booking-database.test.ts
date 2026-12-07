@@ -168,6 +168,14 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
       accessToken: "test-token",
       locationId: "test-location",
     });
+    body.set("email", "guest@example.net");
+    const invalidSandboxEmail = await submitBooking(
+      new Request("http://localhost/api/bookings", { method: "POST", body }),
+    );
+    expect(invalidSandboxEmail.status).toBe(303);
+    expect(invalidSandboxEmail.headers.get("location")).toBe(
+      "http://localhost/checkout/bumbly?checkIn=2027-05-14&checkOut=2027-05-16&bookingError=sandbox-email",
+    );
     await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
     expect(network).not.toHaveBeenCalled();
     vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "");

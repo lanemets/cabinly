@@ -27,6 +27,12 @@ export default async function CheckoutPage({
   const query = await searchParams;
   const dates = readDates(query);
   const inviteError = query.bookingError === "invite";
+  const emailError =
+    query.bookingError === "sandbox-email"
+      ? "Use an @example.com address, such as guest@example.com, for a Sandbox booking."
+      : query.bookingError === "email"
+        ? "Enter a valid email address."
+        : undefined;
   const settings = bookingRequestConfig();
   const invoicingEnabled = Boolean(settings?.invoicing);
   const quote = await quoteStay(
@@ -152,8 +158,11 @@ export default async function CheckoutPage({
                 <input type="hidden" name="requestId" value={randomUUID()} />
                 <input type="hidden" name="checkIn" value={dates.checkIn} />
                 <input type="hidden" name="checkOut" value={dates.checkOut} />
-                {settings.mode === "sandbox" && (
-                  <p>Sandbox test. Use an example.com email address.</p>
+                {query.bookingError === "request" && (
+                  <p className="field-error" role="alert">
+                    Your estimate has been refreshed. Enter your details and try
+                    again.
+                  </p>
                 )}
                 <label>
                   Email address
@@ -162,8 +171,26 @@ export default async function CheckoutPage({
                     name="email"
                     autoComplete="email"
                     maxLength={254}
+                    aria-invalid={emailError ? true : undefined}
+                    aria-describedby={
+                      emailError
+                        ? "email-error"
+                        : settings.mode === "sandbox"
+                          ? "email-hint"
+                          : undefined
+                    }
                     required
                   />
+                  {emailError && (
+                    <span className="field-error" id="email-error" role="alert">
+                      {emailError}
+                    </span>
+                  )}
+                  {!emailError && settings.mode === "sandbox" && (
+                    <span id="email-hint">
+                      Sandbox test. Use an @example.com address.
+                    </span>
+                  )}
                 </label>
                 <label>
                   Invitation code
