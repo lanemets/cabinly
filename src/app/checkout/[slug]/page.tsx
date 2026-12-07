@@ -170,6 +170,7 @@ export default async function CheckoutPage({
                     type="password"
                     name="invite"
                     autoComplete="off"
+                    minLength={6}
                     maxLength={512}
                     required
                   />

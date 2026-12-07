@@ -9,11 +9,7 @@ export function matchesSecret(value: string, expected: string | undefined) {
 
 export function bookingRequestConfig() {
   const mode = bookingMode();
-  if (
-    mode &&
-    bookingDatabaseUrl() &&
-    (process.env.CABINLY_BOOKING_INVITE?.length ?? 0) >= 24
-  ) {
+  if (mode && bookingDatabaseUrl()) {
     return { mode };
   }
 }

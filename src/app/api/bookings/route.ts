@@ -17,7 +17,12 @@ export async function POST(request: Request) {
 
   const form = await request.formData().catch(() => null);
   const value = (name: string) => String(form?.get(name) ?? "").trim();
-  if (!matchesSecret(value("invite"), process.env.CABINLY_BOOKING_INVITE)) {
+  const invite = value("invite");
+  const expectedInvite = process.env.CABINLY_BOOKING_INVITE;
+  const validInvite = expectedInvite
+    ? matchesSecret(invite, expectedInvite)
+    : settings.mode === "record" && invite.length >= 6;
+  if (!validInvite) {
     return new Response("A valid booking invitation is required.", {
       status: 403,
     });
