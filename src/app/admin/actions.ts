@@ -10,7 +10,10 @@ import {
 } from "@/lib/booking/admin-session";
 import { bookingDatabaseUrl } from "@/lib/booking/database";
 import { processInvoiceVoidJobs } from "@/lib/booking/invoice-void-worker";
-import { deleteReservation } from "@/lib/booking/reservations";
+import {
+  confirmReservation,
+  deleteReservation,
+} from "@/lib/booking/reservations";
 
 export async function signIn(form: FormData) {
   const signedIn = await startAdminSession(
@@ -25,7 +28,7 @@ export async function signOut() {
   redirect("/admin");
 }
 
-export async function removeReservation(form: FormData) {
+async function reservationId(form: FormData) {
   if (!(await hasAdminSession())) redirect("/admin");
 
   const id = String(form.get("id") ?? "").toLowerCase();
@@ -33,7 +36,23 @@ export async function removeReservation(form: FormData) {
   if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) {
     redirect("/admin?result=missing");
   }
+  return id;
+}
 
+export async function finalizeReservation(form: FormData) {
+  const id = await reservationId(form);
+  let result;
+  try {
+    result = await confirmReservation(id);
+  } catch (error) {
+    console.error("Reservation confirmation failed", error);
+    redirect("/admin?result=confirm-failed");
+  }
+  redirect(`/admin?result=${result}`);
+}
+
+export async function removeReservation(form: FormData) {
+  const id = await reservationId(form);
   let result;
   try {
     result = await deleteReservation(id);

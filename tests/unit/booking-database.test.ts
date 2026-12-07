@@ -18,7 +18,10 @@ import {
 } from "@/lib/booking/database";
 import { processInvoiceJob } from "@/lib/booking/invoice-worker";
 import { processInvoiceVoidJobs } from "@/lib/booking/invoice-void-worker";
-import { deleteReservation } from "@/lib/booking/reservations";
+import {
+  confirmReservation,
+  deleteReservation,
+} from "@/lib/booking/reservations";
 
 const url = process.env.CABINLY_TEST_DATABASE_URL;
 const quote: BookingQuote = {
@@ -159,6 +162,8 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     const sql = bookingDatabase();
     await holdStay(stay);
     await sql`update cabinly.invoice_jobs set invoice_id = 'test-void' where stay_id = ${stay.id}`;
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
     const results = await Promise.all([
       deleteReservation(stay.id),
       deleteReservation(stay.id),
@@ -176,6 +181,44 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     expect(
       await sql`select stay_id from cabinly.invoice_jobs where stay_id = ${stay.id}`,
     ).toEqual([]);
+    expect(network).not.toHaveBeenCalled();
+  });
+
+  it("manually confirms a stay without checking or recording payment", async () => {
+    const stay = request("confirmation");
+    const sql = bookingDatabase();
+    const network = vi.fn();
+    vi.stubGlobal("fetch", network);
+    await holdStay(stay);
+    await sql`update cabinly.invoice_jobs set invoice_id = 'test-confirm' where stay_id = ${stay.id}`;
+
+    await expect(confirmReservation(stay.id)).resolves.toBe("confirmed");
+    await expect(confirmReservation(stay.id)).resolves.toBe("confirmed");
+    await expect(deleteReservation(stay.id)).resolves.toBe("already-confirmed");
+    await expect(processInvoiceJob(settings, stay.id)).resolves.toBe(false);
+
+    const [confirmed] = await sql`
+      select s.status, s.hold_until, j.payment_verified_at,
+        j.finished_at is not null as job_finished
+      from cabinly.stays s join cabinly.invoice_jobs j on j.stay_id = s.id
+      where s.id = ${stay.id}
+    `;
+    expect(confirmed).toEqual({
+      status: "confirmed",
+      hold_until: null,
+      payment_verified_at: null,
+      job_finished: true,
+    });
+    expect(await databaseCalendar.blockedRanges(stay.propertyId)).toEqual([
+      stay.dates,
+    ]);
+
+    const withoutInvoice = request("confirmation-without-invoice");
+    await holdStay(withoutInvoice);
+    await expect(confirmReservation(withoutInvoice.id)).resolves.toBe(
+      "confirmed",
+    );
+    expect(network).not.toHaveBeenCalled();
   });
 
   it("reconciles a lost publish response and cancels before releasing at expiry", async () => {

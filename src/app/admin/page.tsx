@@ -3,7 +3,12 @@ import Link from "next/link";
 import { hasAdminSession } from "@/lib/booking/admin-session";
 import { bookingDatabaseUrl } from "@/lib/booking/database";
 import { listReservations } from "@/lib/booking/reservations";
-import { removeReservation, signIn, signOut } from "./actions";
+import {
+  finalizeReservation,
+  removeReservation,
+  signIn,
+  signOut,
+} from "./actions";
 
 export const metadata: Metadata = {
   title: "Reservation admin",
@@ -11,10 +16,13 @@ export const metadata: Metadata = {
 };
 
 const errors: Record<string, string> = {
-  busy: "An invoice is being processed for this reservation. Try deleting it again in a moment.",
+  busy: "Square is processing this reservation’s invoice. Try again in a moment.",
   missing: "This reservation is no longer in the list.",
   unavailable: "The booking database is unavailable.",
   failed: "The reservation could not be removed. Try again.",
+  "confirm-failed": "The reservation could not be confirmed. Try again.",
+  "not-held": "Only a held reservation can be confirmed.",
+  "already-confirmed": "Confirmed reservations cannot be deleted here.",
 };
 
 export default async function AdminPage({
@@ -74,6 +82,11 @@ export default async function AdminPage({
           Reservation removed. Its dates are available again.
         </p>
       )}
+      {result === "confirmed" && (
+        <p className="notice" role="status">
+          Reservation confirmed.
+        </p>
+      )}
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -95,6 +108,7 @@ export default async function AdminPage({
                 <th scope="col">Check-out</th>
                 <th scope="col">Guest email</th>
                 <th scope="col">Status</th>
+                <th scope="col">Invoice ID</th>
                 <th scope="col">Actions</th>
               </tr>
             </thead>
@@ -106,8 +120,9 @@ export default async function AdminPage({
                   <td>{stay.check_out}</td>
                   <td>{stay.guest_email ?? "—"}</td>
                   <td>{stay.status}</td>
+                  <td>{stay.invoice_id ?? "—"}</td>
                   <td>
-                    {remove === stay.id ? (
+                    {stay.status !== "confirmed" && remove === stay.id ? (
                       <form action={removeReservation} className="admin-delete">
                         <input type="hidden" name="id" value={stay.id} />
                         <p>Permanently remove this reservation?</p>
@@ -119,14 +134,26 @@ export default async function AdminPage({
                         </Link>
                       </form>
                     ) : (
-                      <Link
-                        className="text-link"
-                        href={`/admin?remove=${stay.id}`}
-                        prefetch={false}
-                        aria-label={`Delete reservation for ${stay.guest_email ?? stay.property_id}, ${stay.check_in} to ${stay.check_out}`}
-                      >
-                        Delete
-                      </Link>
+                      <div className="admin-delete">
+                        {stay.status === "held" && (
+                          <form action={finalizeReservation}>
+                            <input type="hidden" name="id" value={stay.id} />
+                            <button className="button" type="submit">
+                              Confirm reservation
+                            </button>
+                          </form>
+                        )}
+                        {stay.status !== "confirmed" && (
+                          <Link
+                            className="text-link"
+                            href={`/admin?remove=${stay.id}`}
+                            prefetch={false}
+                            aria-label={`Delete reservation for ${stay.guest_email ?? stay.property_id}, ${stay.check_in} to ${stay.check_out}`}
+                          >
+                            Delete
+                          </Link>
+                        )}
+                      </div>
                     )}
                   </td>
                 </tr>
