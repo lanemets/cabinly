@@ -32,4 +32,4 @@ Retain filtering, dates/UTM flow, truthful booking/newsletter states, routes, me
 
 ## Bumbly booking requests
 
-The launch experience presents one rental, Bumbly, using the existing editorial layout. The property calendar leads to an itemized USD estimate. The default request opens an email draft. The opt-in database flow presents a guest email field and invitation code, then acknowledges the queued invoice request. Keep guest estimates, payment status, and owner confirmation visually and verbally distinct. Label illustrative photographs and publish capacity, amenities, and room details only after verification.
+The launch experience presents one rental, Bumbly, using the existing editorial layout. The property calendar leads to an itemized USD estimate. When record mode and the database are configured, the checkout presents a guest email field and an invitation code of at least six characters, then acknowledges the saved request. Keep guest estimates, payment status, and owner confirmation visually and verbally distinct. Label illustrative photographs and publish capacity, amenities, and room details only after verification.

@@ -2,9 +2,9 @@
 
 Updated December 6, 2026.
 
-- **Guest flow:** Bumbly is the only listing. The public site offers date selection and a server-priced estimate. Online requests require database and invitation settings.
-- **Automation:** The opt-in flow stores an invitation-backed hold and a Square invoice job in one Postgres transaction. The owner still verifies payment and confirms bookings separately.
-- **Production:** The `cabinly-db` migration is applied. Both tables, the no-overlap constraint, and row-level security were verified. Deployment and live invoicing are pending.
+- **Guest flow:** Bumbly is the only listing. The public site offers date selection and a server-priced estimate. Set `CABINLY_BOOKING_MODE=record` and connect the database to show the request form. Guests enter an email and an invitation code of at least six characters. A configured `CABINLY_BOOKING_INVITE` must match.
+- **Automation:** Record mode stores a date hold and parked invoice job in one Postgres transaction. It does not call Square. The owner still reviews and confirms reservations separately.
+- **Production:** The `cabinly-db` migration is applied. Both tables, the no-overlap constraint, and row-level security were verified. Booking code was pushed to `master`. Check Vercel Deployments to confirm production build status. Live invoicing remains disabled.
 
 ## Implemented
 
@@ -29,7 +29,7 @@ Guest selects dates, receives an estimate, and submits an invitation-backed requ
 
 - The owner connected the Supabase resource `cabinly-db` to Vercel. CLI inspection verified the `bumbly/cabinly` project and found protected `POSTGRES_URL` and `POSTGRES_URL_NON_POOLING` variables scoped to Preview and Production. The local checkout is linked to that project. On December 6, 2026, the booking migration ran over a direct authorized connection to production `cabinly-db`. Preflight confirmed the schema was absent. Verification confirmed both tables, row-level security on both, and the no-overlap constraint on `cabinly.stays`. The connection credential was used in memory for the migration only.
 - The opt-in mode wires quote and calendar reads to the database, with a server-authoritative submission that atomically holds dates and queues one invoice job. The worker persists Square checkpoints and retries with stable keys. Expiry releases dates only after a safe Square outcome. Square calls were mocked for automated tests. The disposable PostgreSQL run passed all 29 tests, including concurrent holds and recovery after a lost Square publish response. The opt-in request form also passed desktop and mobile smoke checks against disposable Postgres and mocked Square.
-- Before activating the mode, verify connectivity from the deployed app, isolate Preview and development settings, supply Square Sandbox credentials, and schedule the authenticated recovery worker. Set up the private owner confirmation process before going live. The default site has online requests disabled. There is no email-compose fallback.
+- Before accepting guest requests, verify the deployment has `CABINLY_BOOKING_MODE=record` and the production database connection. Keep Preview and Development settings isolated. Set up the private owner confirmation process before taking payments. When record mode is configured, the form is visible and there is no email-compose fallback.
 
 ## Owner checklist
 
@@ -44,7 +44,7 @@ Guest selects dates, receives an estimate, and submits an invitation-backed requ
 - `npm run lint`, `npm run typecheck`, and `npm run build` passed.
 - `npm test` passed all 26 unit tests. Coverage includes single-property data, pricing, opening date, minimum stay, timezone and overlap handling, disabled live adapters, and local owner access.
 - `npm run test:e2e -- --workers=2` passed all 24 Playwright tests across desktop Chromium and iPhone-sized Chromium. Tests cover anonymous review pages, owner-route restrictions, redirects, removed listings, keyboard date selection, the disabled booking state and exact quote amounts.
-- Inspected desktop and mobile property and request captures in `test-results`. The browser tests verify that an unconfigured checkout exposes no booking submission or email-compose action. The Postgres integration tests also verify that record mode saves both rows without calling Square. Square Dashboard setup and live payments, hosted application-runtime and deployment checks remain pending. Vercel project and variable names/scopes were checked separately.
+- Inspected desktop and mobile property and request captures in `test-results`. Automated tests cover the disabled checkout and verify that record mode saves both rows without calling Square. Booking form update `c530686` passed unit tests, lint, typecheck, and production build, then was pushed to `master`. Confirm the corresponding Vercel production deployment before relying on the live form. Square setup and live payments remain pending.
 
 ## Changed areas and handoff
 
