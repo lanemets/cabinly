@@ -26,6 +26,7 @@ export default async function CheckoutPage({
   const { config, property } = preview;
   const query = await searchParams;
   const dates = readDates(query);
+  const inviteError = query.bookingError === "invite";
   const settings = bookingRequestConfig();
   const invoicingEnabled = Boolean(invoiceConfig());
   const quote = await quoteStay(
@@ -172,8 +173,16 @@ export default async function CheckoutPage({
                     autoComplete="off"
                     minLength={6}
                     maxLength={512}
+                    aria-invalid={inviteError || undefined}
+                    aria-describedby={inviteError ? "invite-error" : undefined}
                     required
                   />
+                  {inviteError && (
+                    <span className="field-error" id="invite-error" role="alert">
+                      That invitation code wasn’t recognized. Check the code and
+                      try again.
+                    </span>
+                  )}
                 </label>
                 <button className="button" type="submit">
                   Request these dates

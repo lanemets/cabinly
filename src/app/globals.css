@@ -2512,6 +2512,13 @@ h2 em {
   gap: 0.35rem;
   font-size: 0.85rem;
 }
+.field-error {
+  color: #9b3027;
+  font-size: 0.8rem;
+}
+.preview-form input[aria-invalid="true"] {
+  border-color: #9b3027;
+}
 .preview-form input {
   width: 100%;
   min-width: 0;

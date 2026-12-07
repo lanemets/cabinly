@@ -23,9 +23,11 @@ export async function POST(request: Request) {
     ? matchesSecret(invite, expectedInvite)
     : settings.mode === "record" && invite.length >= 6;
   if (!validInvite) {
-    return new Response("A valid booking invitation is required.", {
-      status: 403,
-    });
+    const checkout = new URL(`/checkout/${value("slug")}`, request.url);
+    checkout.searchParams.set("checkIn", value("checkIn"));
+    checkout.searchParams.set("checkOut", value("checkOut"));
+    checkout.searchParams.set("bookingError", "invite");
+    return Response.redirect(checkout, 303);
   }
 
   const id = value("requestId");
