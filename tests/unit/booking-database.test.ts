@@ -160,6 +160,7 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
     expect(network).not.toHaveBeenCalled();
     vi.stubEnv("CABINLY_INVOICING_ENABLED", "true");
+    vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", undefined);
     vi.stubEnv("CABINLY_BOOKING_INVITE", undefined);
     vi.stubEnv("CABINLY_WORKER_SECRET", undefined);
     expect(bookingRequestConfig()?.invoicing).toEqual({
@@ -169,6 +170,10 @@ describe.skipIf(!url)("booking against disposable PostgreSQL", () => {
     });
     await expect(processInvoiceJob(settings, id)).resolves.toBe(false);
     expect(network).not.toHaveBeenCalled();
+    vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "");
+    expect(bookingRequestConfig()?.invoicing?.mode).toBe("sandbox");
+    vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "invalid");
+    expect(bookingRequestConfig()?.invoicing).toBeUndefined();
     vi.stubEnv("CABINLY_SQUARE_INVOICE_ENV", "live");
     vi.stubEnv("SQUARE_LIVE_ACCESS_TOKEN", "test-token");
     vi.stubEnv("SQUARE_LIVE_LOCATION_ID", "test-location");

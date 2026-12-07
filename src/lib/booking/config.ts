@@ -32,7 +32,7 @@ export function invoiceConfig():
   | undefined {
   if (process.env.CABINLY_INVOICING_ENABLED !== "true") return;
 
-  const mode = process.env.CABINLY_SQUARE_INVOICE_ENV;
+  const mode = process.env.CABINLY_SQUARE_INVOICE_ENV || "sandbox";
   if (!bookingDatabaseUrl() || (mode !== "sandbox" && mode !== "live")) return;
   const prefix = mode === "sandbox" ? "SQUARE_SANDBOX" : "SQUARE_LIVE";
   const accessToken = process.env[`${prefix}_ACCESS_TOKEN`];

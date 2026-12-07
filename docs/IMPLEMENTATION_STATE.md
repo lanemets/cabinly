@@ -3,7 +3,7 @@
 Updated December 7, 2026.
 
 - **Guest flow:** Bumbly is the only listing. The public site offers date selection and a server-priced estimate. A server-side database connection automatically enables requests. Guests enter an email and an invitation code of at least six characters. A configured `CABINLY_BOOKING_INVITE` must match.
-- **Automation:** With automatic invoicing disabled, Cabinly stores a date hold and parked invoice job in one Postgres transaction. The server-side `CABINLY_INVOICING_ENABLED` flag controls whether Square invoicing runs. The owner still reviews and confirms reservations separately.
+- **Automation:** With automatic invoicing disabled, Cabinly stores a date hold and parked invoice job in one Postgres transaction. The server-side `CABINLY_INVOICING_ENABLED` flag controls whether Square invoicing runs. Square defaults to Sandbox unless a Square environment is explicitly configured. The owner still reviews and confirms reservations separately.
 - **Production:** Both booking migrations are applied to `cabinly-db`. The deletion outbox table, its row-level security, and the booking replay trigger were verified. The hosted admin password is configured. Vercel Production is configured for Square Sandbox invoicing and retains the production Postgres connection. Sandbox checkout uses synthetic guest addresses. The retry scheduler remains unconfigured.
 
 ## Implemented
