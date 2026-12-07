@@ -8,6 +8,10 @@ export function matchesSecret(
 ) {
   if (!expected || expected.length < minimumLength || value.length > 512)
     return false;
+  return secretsEqual(value, expected);
+}
+
+export function secretsEqual(value: string, expected: string) {
   const digest = (input: string) => createHash("sha256").update(input).digest();
   return timingSafeEqual(digest(value), digest(expected));
 }

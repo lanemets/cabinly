@@ -38,7 +38,7 @@ Run `npm run lint`, `npm run build`, `npm run typecheck`, `npm test`, and `npm r
 
 ## Reservation admin
 
-Apply the [reservation deletion migration](../supabase/migrations/20261207010000_reservation_deletion.sql) to the booking database before deleting reservations. Visit `/admin` and sign in as `admin`. For hosted deployments, set `CABINLY_ADMIN_PASSWORD` to a random password of at least 24 characters. Loopback development accepts `admin/admin` when the password is unset.
+Apply the [reservation deletion migration](../supabase/migrations/20261207010000_reservation_deletion.sql) to the booking database before deleting reservations. Visit `/admin` and sign in as `admin`. For hosted deployments, set `CABINLY_ADMIN_PASSWORD` to the password you want to use. Sign-in requires an exact match. Loopback development accepts `admin/admin` when the password is unset.
 
 Select **Delete** and then **Confirm deletion** next to a reservation. Cabinly deletes the stay and invoice job together and saves an event in `cabinly.invoice_void_jobs`. The calendar reads the updated availability immediately. A reservation with an active invoice worker lease can be retried after the lease clears.
 
